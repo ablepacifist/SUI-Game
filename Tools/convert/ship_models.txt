@@ -1,0 +1,17 @@
+ship.carrier.venator|EV_Venator.ALO|600|-90
+ship.battleship.isd|imperial_i-class_star_destroyer.alo|900|-90
+ship.battleship.isd2|imperial_ii-class_star_destroyer.alo|900|-90
+ship.battleship.mc90|Mc90_star_cruiser.alo|900|-90
+ship.cruiser.mc80b|rv_mc80B_star_cruiser.alo|600|-90
+ship.cruiser.interdictor|interdictor-class_star_destroyer.alo|600|-90
+ship.frigate.mc40a|MC40a.alo|350|-90
+ship.frigate.nebulon_b|RV_NEBULONB.ALO|350|90
+ship.frigate.acclamator|ev_acclamator_i.alo|350|-90
+ship.frigate.victory|Victory I-Frigate.alo|350|-90
+ship.frigate.lancer|EV_Lancer.ALO|250|-90
+ship.frigate.lancer_aa|EV_Lancer.ALO|350|-90
+ship.corvette.cr90|RV_CORVETTE.ALO|200|-90
+ship.corvette.carrack|EV_Carrack.ALO|200|-90
+ship.corvette.crusader|UV_CrusaderClassCorvette.alo|80|-90
+ship.corvette.mc30c|rv_mc30c_frigate.alo|200|-90
+ship.battleship.dreadnought|dreadnaught.ALO|750|-90
