@@ -1,0 +1,13 @@
+{
+	"type": "Projectile",
+	"id": "projectile.ion.bolt",
+	"displayName": "Ion Bolt",
+	"damageType": "Ion",
+	"baseDamage": 30,
+	"speed": 700,
+	"lifetimeSeconds": 3.5,
+	"bypassesShields": false,
+	"isHoming": false,
+	"turnRateDeg": 90,
+	"visualKey": "bolt.ion"
+}

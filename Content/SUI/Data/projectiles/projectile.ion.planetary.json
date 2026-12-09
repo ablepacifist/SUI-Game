@@ -1,0 +1,15 @@
+{
+	"type": "Projectile",
+	"id": "projectile.ion.planetary",
+	"displayName": "Planetary Ion Blast",
+	"description": "The ground ion cannon's shot: strong against shields, weak against heavy hulls, and it knocks the target's engines and guns out.",
+	"damageType": "Ion",
+	"baseDamage": 1200,
+	"speed": 1000,
+	"lifetimeSeconds": 4.5,
+	"bypassesShields": false,
+	"isHoming": false,
+	"turnRateDeg": 90,
+	"visualKey": "bolt.ion",
+	"ionDisableSeconds": 8
+}

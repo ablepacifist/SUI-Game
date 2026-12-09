@@ -1,0 +1,15 @@
+{
+	"type": "Squadron",
+	"id": "squadron.bomber.ywing",
+	"displayName": "Y-Wing Squadron",
+	"craftDefinition": "ship.bomber.ywing",
+	"squadronSize": 4,
+	"defaultFormation": "formation.fighter_vic",
+	"role": "Bomber",
+	"engageRangeMeters": 5000,
+	"attackRunDistance": 1400,
+	"breakoffDistance": 350,
+	"extendDistance": 900,
+	"attackRunsPerSortie": 3,
+	"cruiseThrottle": 0.8
+}

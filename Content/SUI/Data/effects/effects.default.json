@@ -1,0 +1,880 @@
+{
+	"type": "EffectsCatalog",
+	"id": "effects.default",
+	"displayName": "Battle Effects and Sounds",
+	"effects": [
+		{
+			"key": "hit.shield",
+			"layers": [
+				{
+					"shape": "Flash",
+					"color": {
+						"r": 1.05,
+						"g": 2.1,
+						"b": 3,
+						"a": 1
+					},
+					"startSize": 0.4,
+					"endSize": 1.2,
+					"duration": 0.25,
+					"delay": 0,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.15
+				}
+			]
+		},
+		{
+			"key": "hit.hull",
+			"layers": [
+				{
+					"shape": "Flash",
+					"color": {
+						"r": 5,
+						"g": 3.75,
+						"b": 1.75,
+						"a": 1
+					},
+					"startSize": 0.3,
+					"endSize": 0.9,
+					"duration": 0.18,
+					"delay": 0,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.15
+				},
+				{
+					"shape": "Sparks",
+					"color": {
+						"r": 5,
+						"g": 3.75,
+						"b": 1.75,
+						"a": 1
+					},
+					"startSize": 0.25,
+					"endSize": 0.1,
+					"duration": 0.35,
+					"delay": 0,
+					"count": 5,
+					"speed": 3,
+					"scatter": 0,
+					"thickness": 0.15
+				}
+			]
+		},
+		{
+			"key": "hit.planet",
+			"layers": [
+				{
+					"shape": "Flash",
+					"color": {
+						"r": 3,
+						"g": 2.1,
+						"b": 1.2,
+						"a": 1
+					},
+					"startSize": 0.4,
+					"endSize": 1.6,
+					"duration": 0.4,
+					"delay": 0,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.15
+				}
+			]
+		},
+		{
+			"key": "muzzle.laser",
+			"layers": [
+				{
+					"shape": "Flash",
+					"color": {
+						"r": 6,
+						"g": 9,
+						"b": 7,
+						"a": 1
+					},
+					"startSize": 1.1,
+					"endSize": 0.3,
+					"duration": 0.14,
+					"delay": 0,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.2
+				},
+				{
+					"shape": "Flash",
+					"color": {
+						"r": 1.6,
+						"g": 5,
+						"b": 2.4,
+						"a": 1
+					},
+					"startSize": 2.2,
+					"endSize": 0.6,
+					"duration": 0.2,
+					"delay": 0,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.15
+				},
+				{
+					"shape": "Sparks",
+					"color": {
+						"r": 1.6,
+						"g": 5,
+						"b": 2.4,
+						"a": 1
+					},
+					"startSize": 0.28,
+					"endSize": 0.05,
+					"duration": 0.26,
+					"delay": 0,
+					"count": 6,
+					"speed": 4,
+					"scatter": 0.3,
+					"thickness": 0.15
+				}
+			]
+		},
+		{
+			"key": "muzzle.lightlaser",
+			"layers": [
+				{
+					"shape": "Flash",
+					"color": {
+						"r": 9,
+						"g": 6,
+						"b": 6,
+						"a": 1
+					},
+					"startSize": 0.8,
+					"endSize": 0.2,
+					"duration": 0.1,
+					"delay": 0,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.2
+				},
+				{
+					"shape": "Flash",
+					"color": {
+						"r": 5,
+						"g": 1.8,
+						"b": 1.5,
+						"a": 1
+					},
+					"startSize": 1.5,
+					"endSize": 0.4,
+					"duration": 0.14,
+					"delay": 0,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.15
+				},
+				{
+					"shape": "Sparks",
+					"color": {
+						"r": 5,
+						"g": 1.8,
+						"b": 1.5,
+						"a": 1
+					},
+					"startSize": 0.2,
+					"endSize": 0.04,
+					"duration": 0.18,
+					"delay": 0,
+					"count": 4,
+					"speed": 4,
+					"scatter": 0.3,
+					"thickness": 0.15
+				}
+			]
+		},
+		{
+			"key": "muzzle.ion",
+			"layers": [
+				{
+					"shape": "Flash",
+					"color": {
+						"r": 7,
+						"g": 9,
+						"b": 11,
+						"a": 1
+					},
+					"startSize": 1.4,
+					"endSize": 0.4,
+					"duration": 0.18,
+					"delay": 0,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.2
+				},
+				{
+					"shape": "Flash",
+					"color": {
+						"r": 2.2,
+						"g": 5,
+						"b": 7,
+						"a": 1
+					},
+					"startSize": 2.8,
+					"endSize": 0.8,
+					"duration": 0.24,
+					"delay": 0,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.15
+				},
+				{
+					"shape": "Sparks",
+					"color": {
+						"r": 2.2,
+						"g": 5,
+						"b": 7,
+						"a": 1
+					},
+					"startSize": 0.32,
+					"endSize": 0.06,
+					"duration": 0.3,
+					"delay": 0,
+					"count": 7,
+					"speed": 5,
+					"scatter": 0.3,
+					"thickness": 0.15
+				}
+			]
+		},
+		{
+			"key": "muzzle.torpedo",
+			"layers": [
+				{
+					"shape": "Flash",
+					"color": {
+						"r": 9,
+						"g": 7,
+						"b": 4,
+						"a": 1
+					},
+					"startSize": 1.6,
+					"endSize": 0.5,
+					"duration": 0.2,
+					"delay": 0,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.2
+				},
+				{
+					"shape": "Flash",
+					"color": {
+						"r": 6,
+						"g": 3.2,
+						"b": 1,
+						"a": 1
+					},
+					"startSize": 3.2,
+					"endSize": 1.0,
+					"duration": 0.26,
+					"delay": 0,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.15
+				},
+				{
+					"shape": "Sparks",
+					"color": {
+						"r": 6,
+						"g": 3.2,
+						"b": 1,
+						"a": 1
+					},
+					"startSize": 0.35,
+					"endSize": 0.07,
+					"duration": 0.32,
+					"delay": 0,
+					"count": 8,
+					"speed": 6,
+					"scatter": 0.3,
+					"thickness": 0.15
+				}
+			]
+		},
+		{
+			"key": "explosion.small",
+			"layers": [
+				{
+					"shape": "Flash",
+					"color": {
+						"r": 9,
+						"g": 7.65,
+						"b": 4.95,
+						"a": 1
+					},
+					"startSize": 0.6,
+					"endSize": 2.2,
+					"duration": 0.45,
+					"delay": 0,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.15
+				},
+				{
+					"shape": "Flash",
+					"color": {
+						"r": 2.5,
+						"g": 0.875,
+						"b": 0.25,
+						"a": 1
+					},
+					"startSize": 1.2,
+					"endSize": 3,
+					"duration": 0.9,
+					"delay": 0,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.15
+				},
+				{
+					"shape": "Sparks",
+					"color": {
+						"r": 5,
+						"g": 3.75,
+						"b": 1.75,
+						"a": 1
+					},
+					"startSize": 0.25,
+					"endSize": 0.1,
+					"duration": 0.8,
+					"delay": 0,
+					"count": 14,
+					"speed": 4,
+					"scatter": 0,
+					"thickness": 0.15
+				}
+			],
+			"soundKey": "explosion.small"
+		},
+		{
+			"key": "explosion.medium",
+			"layers": [
+				{
+					"shape": "Flash",
+					"color": {
+						"r": 9,
+						"g": 7.65,
+						"b": 4.95,
+						"a": 1
+					},
+					"startSize": 0.3,
+					"endSize": 1.1,
+					"duration": 0.5,
+					"delay": 0,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.15
+				},
+				{
+					"shape": "Ring",
+					"color": {
+						"r": 1.5,
+						"g": 2,
+						"b": 2.5,
+						"a": 1
+					},
+					"startSize": 0.2,
+					"endSize": 2.2,
+					"duration": 1.1,
+					"delay": 0,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.12
+				},
+				{
+					"shape": "Flash",
+					"color": {
+						"r": 6,
+						"g": 3.3,
+						"b": 1.08,
+						"a": 1
+					},
+					"startSize": 0.2,
+					"endSize": 0.6,
+					"duration": 0.5,
+					"delay": 0.2,
+					"count": 3,
+					"speed": 0,
+					"scatter": 0.35,
+					"thickness": 0.15
+				},
+				{
+					"shape": "Sparks",
+					"color": {
+						"r": 5,
+						"g": 3.75,
+						"b": 1.75,
+						"a": 1
+					},
+					"startSize": 0.06,
+					"endSize": 0.024,
+					"duration": 1.4,
+					"delay": 0,
+					"count": 30,
+					"speed": 1.1,
+					"scatter": 0.2,
+					"thickness": 0.15
+				},
+				{
+					"shape": "Flash",
+					"color": {
+						"r": 2.5,
+						"g": 0.875,
+						"b": 0.25,
+						"a": 1
+					},
+					"startSize": 0.6,
+					"endSize": 1.4,
+					"duration": 1.6,
+					"delay": 0.1,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.15
+				}
+			],
+			"soundKey": "explosion.large"
+		},
+		{
+			"key": "explosion.large",
+			"layers": [
+				{
+					"shape": "Flash",
+					"color": {
+						"r": 9,
+						"g": 7.65,
+						"b": 4.95,
+						"a": 1
+					},
+					"startSize": 0.25,
+					"endSize": 1,
+					"duration": 0.7,
+					"delay": 0,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.15
+				},
+				{
+					"shape": "Ring",
+					"color": {
+						"r": 1.5,
+						"g": 2,
+						"b": 2.5,
+						"a": 1
+					},
+					"startSize": 0.2,
+					"endSize": 2.8,
+					"duration": 1.6,
+					"delay": 0,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.08
+				},
+				{
+					"shape": "Flash",
+					"color": {
+						"r": 6,
+						"g": 3.3,
+						"b": 1.08,
+						"a": 1
+					},
+					"startSize": 0.12,
+					"endSize": 0.4,
+					"duration": 0.6,
+					"delay": 0.25,
+					"count": 5,
+					"speed": 0,
+					"scatter": 0.45,
+					"thickness": 0.15
+				},
+				{
+					"shape": "Flash",
+					"color": {
+						"r": 6,
+						"g": 3.3,
+						"b": 1.08,
+						"a": 1
+					},
+					"startSize": 0.15,
+					"endSize": 0.5,
+					"duration": 0.7,
+					"delay": 0.7,
+					"count": 3,
+					"speed": 0,
+					"scatter": 0.4,
+					"thickness": 0.15
+				},
+				{
+					"shape": "Sparks",
+					"color": {
+						"r": 5,
+						"g": 3.75,
+						"b": 1.75,
+						"a": 1
+					},
+					"startSize": 0.04,
+					"endSize": 0.016,
+					"duration": 2,
+					"delay": 0,
+					"count": 60,
+					"speed": 0.8,
+					"scatter": 0.3,
+					"thickness": 0.15
+				},
+				{
+					"shape": "Flash",
+					"color": {
+						"r": 2.5,
+						"g": 0.875,
+						"b": 0.25,
+						"a": 1
+					},
+					"startSize": 0.5,
+					"endSize": 1.2,
+					"duration": 2.4,
+					"delay": 0.2,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.15
+				}
+			],
+			"soundKey": "explosion.large"
+		},
+		{
+			"key": "hardpoint.destroyed",
+			"layers": [
+				{
+					"shape": "Flash",
+					"color": {
+						"r": 9,
+						"g": 7.65,
+						"b": 4.95,
+						"a": 1
+					},
+					"startSize": 0.04,
+					"endSize": 0.16,
+					"duration": 0.5,
+					"delay": 0,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.15
+				},
+				{
+					"shape": "Sparks",
+					"color": {
+						"r": 5,
+						"g": 3.75,
+						"b": 1.75,
+						"a": 1
+					},
+					"startSize": 0.02,
+					"endSize": 0.008,
+					"duration": 0.9,
+					"delay": 0,
+					"count": 10,
+					"speed": 0.25,
+					"scatter": 0,
+					"thickness": 0.15
+				}
+			],
+			"soundKey": "explosion.small"
+		},
+		{
+			"key": "hyperspace.arrival",
+			"layers": [
+				{
+					"shape": "Flash",
+					"color": {
+						"r": 4.2,
+						"g": 5.1,
+						"b": 6,
+						"a": 1
+					},
+					"startSize": 0.5,
+					"endSize": 1.1,
+					"duration": 0.35,
+					"delay": 0,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.15
+				},
+				{
+					"shape": "Ring",
+					"color": {
+						"r": 1.8,
+						"g": 2.4,
+						"b": 3,
+						"a": 1
+					},
+					"startSize": 0.3,
+					"endSize": 1.8,
+					"duration": 1.2,
+					"delay": 0,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.1
+				}
+			],
+			"soundKey": "hyperspace"
+		},
+		{
+			"key": "ability.default",
+			"layers": [
+				{
+					"shape": "Flash",
+					"color": {
+						"r": 1.2,
+						"g": 3,
+						"b": 1.65,
+						"a": 1
+					},
+					"startSize": 0.06,
+					"endSize": 0.3,
+					"duration": 0.6,
+					"delay": 0,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.15
+				},
+				{
+					"shape": "Ring",
+					"color": {
+						"r": 0.8,
+						"g": 2,
+						"b": 1.1,
+						"a": 1
+					},
+					"startSize": 0.1,
+					"endSize": 0.6,
+					"duration": 0.7,
+					"delay": 0,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.12
+				}
+			],
+			"soundKey": "ability"
+		},
+		{
+			"key": "engine.faction.republic",
+			"layers": [
+				{
+					"shape": "Flash",
+					"color": {
+						"r": 1.5,
+						"g": 2.25,
+						"b": 3,
+						"a": 1
+					},
+					"startSize": 0.12,
+					"endSize": 0.12,
+					"duration": 0,
+					"delay": 0,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.15
+				}
+			]
+		},
+		{
+			"key": "engine.faction.separatist",
+			"layers": [
+				{
+					"shape": "Flash",
+					"color": {
+						"r": 3,
+						"g": 1.35,
+						"b": 0.75,
+						"a": 1
+					},
+					"startSize": 0.12,
+					"endSize": 0.12,
+					"duration": 0,
+					"delay": 0,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.15
+				}
+			]
+		},
+		{
+			"key": "engine",
+			"layers": [
+				{
+					"shape": "Flash",
+					"color": {
+						"r": 2.4,
+						"g": 2.55,
+						"b": 3,
+						"a": 1
+					},
+					"startSize": 0.12,
+					"endSize": 0.12,
+					"duration": 0,
+					"delay": 0,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.15
+				}
+			]
+		},
+		{
+			"key": "hyperspace.streak",
+			"layers": [
+				{
+					"shape": "Flash",
+					"color": {
+						"r": 4.2,
+						"g": 5.1,
+						"b": 6,
+						"a": 1
+					},
+					"startSize": 0.1,
+					"endSize": 0.1,
+					"duration": 0,
+					"delay": 0,
+					"count": 1,
+					"speed": 0,
+					"scatter": 0,
+					"thickness": 0.15
+				}
+			]
+		}
+	],
+	"sounds": [
+		{
+			"key": "laser.light",
+			"synth": "Laser",
+			"volume": 0.22,
+			"pitch": 1,
+			"pitchJitter": 0.12,
+			"maxDistance": 2500,
+			"maxVoices": 6,
+			"minInterval": 0.045
+		},
+		{
+			"key": "laser.heavy",
+			"synth": "HeavyLaser",
+			"volume": 0.5,
+			"pitch": 1,
+			"pitchJitter": 0.06,
+			"maxDistance": 6000,
+			"maxVoices": 6,
+			"minInterval": 0.08
+		},
+		{
+			"key": "ion",
+			"synth": "Ion",
+			"volume": 0.45,
+			"pitch": 1,
+			"pitchJitter": 0.06,
+			"maxDistance": 5000,
+			"maxVoices": 3,
+			"minInterval": 0.12
+		},
+		{
+			"key": "torpedo",
+			"synth": "Torpedo",
+			"volume": 0.45,
+			"pitch": 1,
+			"pitchJitter": 0.06,
+			"maxDistance": 4000,
+			"maxVoices": 4,
+			"minInterval": 0.1
+		},
+		{
+			"key": "hit.shield",
+			"synth": "ShieldHit",
+			"volume": 0.25,
+			"pitch": 1,
+			"pitchJitter": 0.1,
+			"maxDistance": 3000,
+			"maxVoices": 4,
+			"minInterval": 0.07
+		},
+		{
+			"key": "hit.hull",
+			"synth": "HullHit",
+			"volume": 0.3,
+			"pitch": 1,
+			"pitchJitter": 0.1,
+			"maxDistance": 3000,
+			"maxVoices": 4,
+			"minInterval": 0.07
+		},
+		{
+			"key": "explosion.small",
+			"synth": "ExplosionSmall",
+			"volume": 0.6,
+			"pitch": 1,
+			"pitchJitter": 0.1,
+			"maxDistance": 5000,
+			"maxVoices": 5,
+			"minInterval": 0.06
+		},
+		{
+			"key": "explosion.large",
+			"synth": "ExplosionLarge",
+			"volume": 0.9,
+			"pitch": 1,
+			"pitchJitter": 0.06,
+			"maxDistance": 12000,
+			"maxVoices": 3,
+			"minInterval": 0.15
+		},
+		{
+			"key": "hyperspace",
+			"synth": "Hyperspace",
+			"volume": 0.7,
+			"pitch": 1,
+			"pitchJitter": 0.06,
+			"maxDistance": 12000,
+			"maxVoices": 3,
+			"minInterval": 0.2
+		},
+		{
+			"key": "ability",
+			"synth": "Ability",
+			"volume": 0.5,
+			"pitch": 1,
+			"pitchJitter": 0,
+			"maxDistance": 6000,
+			"maxVoices": 3,
+			"minInterval": 0.15
+		}
+	]
+}

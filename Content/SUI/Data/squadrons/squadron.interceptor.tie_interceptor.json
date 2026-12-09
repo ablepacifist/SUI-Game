@@ -1,0 +1,15 @@
+{
+	"type": "Squadron",
+	"id": "squadron.interceptor.tie_interceptor",
+	"displayName": "TIE Interceptor Squadron",
+	"craftDefinition": "ship.interceptor.tie_interceptor",
+	"squadronSize": 5,
+	"defaultFormation": "formation.fighter_vic",
+	"role": "Fighter",
+	"engageRangeMeters": 3000,
+	"attackRunDistance": 800,
+	"breakoffDistance": 120,
+	"extendDistance": 400,
+	"attackRunsPerSortie": 0,
+	"cruiseThrottle": 0.75
+}

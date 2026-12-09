@@ -1,0 +1,13 @@
+{
+	"type": "Projectile",
+	"id": "projectile.ion.heavy",
+	"displayName": "Heavy Ion Bolt",
+	"damageType": "Ion",
+	"baseDamage": 600,
+	"speed": 900,
+	"lifetimeSeconds": 5,
+	"bypassesShields": false,
+	"isHoming": false,
+	"turnRateDeg": 90,
+	"visualKey": "bolt.ion"
+}

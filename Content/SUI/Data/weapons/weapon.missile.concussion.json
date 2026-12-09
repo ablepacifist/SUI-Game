@@ -1,0 +1,16 @@
+{
+	"type": "Weapon",
+	"id": "weapon.missile.concussion",
+	"displayName": "Concussion Missile Launcher",
+	"projectile": "projectile.missile.concussion",
+	"rangeMeters": 1500,
+	"fireRateRoundsPerSec": 0.6,
+	"salvoCount": 2,
+	"salvoDelaySeconds": 0.25,
+	"targetPriority": "AntiFighter",
+	"turretTrackingSpeedDeg": 100,
+	"yawMinDeg": -60,
+	"yawMaxDeg": 60,
+	"pitchMinDeg": -30,
+	"pitchMaxDeg": 70
+}

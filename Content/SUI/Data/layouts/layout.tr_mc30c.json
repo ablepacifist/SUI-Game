@@ -1,0 +1,216 @@
+{
+	"type": "HardpointLayout",
+	"id": "layout.tr_mc30c",
+	"displayName": "MC30c Torpedo Cruiser Layout",
+	"slots": [
+		{
+			"slotId": "turret_01",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.16845,
+				"y": 0.0,
+				"z": 0.04624
+			},
+			"mountForward": {
+				"x": 0.999995,
+				"y": -0.000252,
+				"z": 0.002991
+			},
+			"mountUp": {
+				"x": -0.003001,
+				"y": -0.084039,
+				"z": 0.996458
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 150,
+			"armorType": "Medium",
+			"defaultWeapon": "weapon.turbolaser.heavy"
+		},
+		{
+			"slotId": "turret_02",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.21155,
+				"y": -0.04625,
+				"z": 0.029565
+			},
+			"mountForward": {
+				"x": 0.999982,
+				"y": 0.003008,
+				"z": -0.005194
+			},
+			"mountUp": {
+				"x": 0.006002,
+				"y": -0.501185,
+				"z": 0.865319
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 150,
+			"armorType": "Medium",
+			"defaultWeapon": "weapon.turbolaser.heavy"
+		},
+		{
+			"slotId": "turret_03",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.21155,
+				"y": 0.0,
+				"z": 0.03957
+			},
+			"mountForward": {
+				"x": 0.9998,
+				"y": -0.002019,
+				"z": 0.019892
+			},
+			"mountUp": {
+				"x": -0.019994,
+				"y": -0.100968,
+				"z": 0.994689
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 150,
+			"armorType": "Medium",
+			"defaultWeapon": "weapon.turbolaser.heavy"
+		},
+		{
+			"slotId": "turret_04",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.21155,
+				"y": 0.04625,
+				"z": 0.029565
+			},
+			"mountForward": {
+				"x": 0.999982,
+				"y": -0.003008,
+				"z": -0.005194
+			},
+			"mountUp": {
+				"x": 0.006002,
+				"y": 0.501185,
+				"z": 0.865319
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 150,
+			"armorType": "Medium",
+			"defaultWeapon": "weapon.turbolaser.heavy"
+		},
+		{
+			"slotId": "missile_01",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.078441,
+				"y": -1.6e-05,
+				"z": -0.008159
+			},
+			"mountForward": {
+				"x": 1,
+				"y": 0,
+				"z": 0
+			},
+			"yawMin": -60,
+			"yawMax": 60,
+			"pitchMin": -30,
+			"pitchMax": 60,
+			"baseHealth": 150,
+			"armorType": "Medium",
+			"defaultWeapon": "weapon.missile.concussion"
+		},
+		{
+			"slotId": "missile_02",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.021559,
+				"y": -1.6e-05,
+				"z": -0.008159
+			},
+			"mountForward": {
+				"x": 1,
+				"y": 0,
+				"z": 0
+			},
+			"yawMin": -60,
+			"yawMax": 60,
+			"pitchMin": -30,
+			"pitchMax": 60,
+			"baseHealth": 150,
+			"armorType": "Medium",
+			"defaultWeapon": "weapon.missile.concussion"
+		},
+		{
+			"slotId": "torpedo_01",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.121559,
+				"y": -1.6e-05,
+				"z": -0.008159
+			},
+			"mountForward": {
+				"x": 1,
+				"y": 0,
+				"z": 0
+			},
+			"yawMin": -45,
+			"yawMax": 45,
+			"pitchMin": -30,
+			"pitchMax": 40,
+			"baseHealth": 150,
+			"armorType": "Medium",
+			"defaultWeapon": "weapon.torpedo.launcher"
+		},
+		{
+			"slotId": "torpedo_02",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.221559,
+				"y": -1.6e-05,
+				"z": -0.008159
+			},
+			"mountForward": {
+				"x": 1,
+				"y": 0,
+				"z": 0
+			},
+			"yawMin": -45,
+			"yawMax": 45,
+			"pitchMin": -30,
+			"pitchMax": 40,
+			"baseHealth": 150,
+			"armorType": "Medium",
+			"defaultWeapon": "weapon.torpedo.launcher"
+		},
+		{
+			"slotId": "torpedo_03",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.321559,
+				"y": -1.6e-05,
+				"z": -0.008159
+			},
+			"mountForward": {
+				"x": 1,
+				"y": 0,
+				"z": 0
+			},
+			"yawMin": -45,
+			"yawMax": 45,
+			"pitchMin": -30,
+			"pitchMax": 40,
+			"baseHealth": 150,
+			"armorType": "Medium",
+			"defaultWeapon": "weapon.torpedo.launcher"
+		}
+	]
+}

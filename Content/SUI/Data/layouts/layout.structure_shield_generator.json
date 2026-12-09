@@ -1,0 +1,27 @@
+{
+	"type": "HardpointLayout",
+	"id": "layout.structure_shield_generator",
+	"displayName": "Planetary Shield Generator Layout",
+	"slots": [
+		{
+			"slotId": "shield_gen_01",
+			"type": "ShieldGenerator",
+			"normalizedPosition": {
+				"x": 0,
+				"y": 0,
+				"z": 0.5
+			},
+			"mountForward": {
+				"x": 0,
+				"y": 0,
+				"z": 1
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -10,
+			"pitchMax": 89,
+			"baseHealth": 4000,
+			"armorType": "Heavy"
+		}
+	]
+}

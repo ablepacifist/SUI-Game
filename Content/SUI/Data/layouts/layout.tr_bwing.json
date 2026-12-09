@@ -1,0 +1,112 @@
+{
+	"type": "HardpointLayout",
+	"id": "layout.tr_bwing",
+	"displayName": "B-Wing Layout",
+	"slots": [
+		{
+			"slotId": "ion_01",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.3,
+				"y": 0.0,
+				"z": 0.12
+			},
+			"mountForward": {
+				"x": 1,
+				"y": 0,
+				"z": 0
+			},
+			"yawMin": -150,
+			"yawMax": 150,
+			"pitchMin": -45,
+			"pitchMax": 85,
+			"baseHealth": 60,
+			"armorType": "Light",
+			"defaultWeapon": "weapon.ion.cannon"
+		},
+		{
+			"slotId": "torpedo_01",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.15,
+				"y": 0.0,
+				"z": 0.0
+			},
+			"mountForward": {
+				"x": 1,
+				"y": 0,
+				"z": 0
+			},
+			"yawMin": -45,
+			"yawMax": 45,
+			"pitchMin": -30,
+			"pitchMax": 40,
+			"baseHealth": 60,
+			"armorType": "Light",
+			"defaultWeapon": "weapon.torpedo.launcher"
+		},
+		{
+			"slotId": "torpedo_02",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.0,
+				"y": 0.0,
+				"z": 0.0
+			},
+			"mountForward": {
+				"x": 1,
+				"y": 0,
+				"z": 0
+			},
+			"yawMin": -45,
+			"yawMax": 45,
+			"pitchMin": -30,
+			"pitchMax": 40,
+			"baseHealth": 60,
+			"armorType": "Light",
+			"defaultWeapon": "weapon.torpedo.launcher"
+		},
+		{
+			"slotId": "lightlaser_01",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.15,
+				"y": 0.0,
+				"z": 0.0
+			},
+			"mountForward": {
+				"x": 1,
+				"y": 0,
+				"z": 0
+			},
+			"yawMin": -20,
+			"yawMax": 20,
+			"pitchMin": -20,
+			"pitchMax": 20,
+			"baseHealth": 60,
+			"armorType": "Light",
+			"defaultWeapon": "weapon.laser.light"
+		},
+		{
+			"slotId": "lightlaser_02",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.3,
+				"y": 0.0,
+				"z": 0.0
+			},
+			"mountForward": {
+				"x": 1,
+				"y": 0,
+				"z": 0
+			},
+			"yawMin": -20,
+			"yawMax": 20,
+			"pitchMin": -20,
+			"pitchMax": 20,
+			"baseHealth": 60,
+			"armorType": "Light",
+			"defaultWeapon": "weapon.laser.light"
+		}
+	]
+}

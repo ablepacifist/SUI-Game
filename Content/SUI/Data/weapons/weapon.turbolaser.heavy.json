@@ -1,0 +1,16 @@
+{
+	"type": "Weapon",
+	"id": "weapon.turbolaser.heavy",
+	"displayName": "Heavy Turbolaser",
+	"projectile": "projectile.laser.blue",
+	"rangeMeters": 2200,
+	"fireRateRoundsPerSec": 0.8,
+	"salvoCount": 2,
+	"salvoDelaySeconds": 0.15,
+	"targetPriority": "AntiCapital",
+	"turretTrackingSpeedDeg": 45,
+	"yawMinDeg": -60,
+	"yawMaxDeg": 60,
+	"pitchMinDeg": -10,
+	"pitchMaxDeg": 75
+}

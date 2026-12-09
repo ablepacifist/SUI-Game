@@ -1,0 +1,16 @@
+{
+	"type": "Weapon",
+	"id": "weapon.laser.light",
+	"displayName": "Light Laser Cannon",
+	"projectile": "projectile.laser.light",
+	"rangeMeters": 800,
+	"fireRateRoundsPerSec": 4,
+	"salvoCount": 2,
+	"salvoDelaySeconds": 0.15,
+	"targetPriority": "AntiFighter",
+	"turretTrackingSpeedDeg": 45,
+	"yawMinDeg": -60,
+	"yawMaxDeg": 60,
+	"pitchMinDeg": -10,
+	"pitchMaxDeg": 75
+}

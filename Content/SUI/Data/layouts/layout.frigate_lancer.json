@@ -1,0 +1,171 @@
+{
+	"type": "HardpointLayout",
+	"id": "layout.frigate_lancer",
+	"displayName": "Lancer Frigate Layout",
+	"slots": [
+		{
+			"slotId": "turret_01",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.1912,
+				"y": 0.0,
+				"z": 0.091784
+			},
+			"mountForward": {
+				"x": 0.988693,
+				"y": 0.0,
+				"z": -0.149953
+			},
+			"mountUp": {
+				"x": 0.149953,
+				"y": 0.0,
+				"z": 0.988693
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 600,
+			"armorType": "Medium",
+			"defaultWeapon": "weapon.ion.cannon"
+		},
+		{
+			"slotId": "turret_02",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.1888,
+				"y": 0.0,
+				"z": 0.06846
+			},
+			"mountForward": {
+				"x": 0.986471,
+				"y": 0.006811,
+				"z": 0.163795
+			},
+			"mountUp": {
+				"x": -0.163937,
+				"y": 0.040984,
+				"z": 0.985619
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 600,
+			"armorType": "Medium",
+			"defaultWeapon": "weapon.turbolaser.heavy"
+		},
+		{
+			"slotId": "turret_03",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.1912,
+				"y": 0.0,
+				"z": 0.091784
+			},
+			"mountForward": {
+				"x": 0.988693,
+				"y": 0.0,
+				"z": -0.149953
+			},
+			"mountUp": {
+				"x": 0.149953,
+				"y": 0.0,
+				"z": 0.988693
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 600,
+			"armorType": "Medium",
+			"defaultWeapon": "weapon.turbolaser.heavy"
+		},
+		{
+			"slotId": "turret_04",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.1888,
+				"y": 0.0,
+				"z": 0.06846
+			},
+			"mountForward": {
+				"x": 0.986471,
+				"y": 0.006811,
+				"z": 0.163795
+			},
+			"mountUp": {
+				"x": -0.163937,
+				"y": 0.040984,
+				"z": 0.985619
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 600,
+			"armorType": "Medium",
+			"defaultWeapon": "weapon.turbolaser.heavy"
+		},
+		{
+			"slotId": "shield_gen",
+			"type": "ShieldGenerator",
+			"normalizedPosition": {
+				"x": -0.32119,
+				"y": -0.0,
+				"z": 0.085769
+			},
+			"mountForward": {
+				"x": 0,
+				"y": 0,
+				"z": 1
+			},
+			"yawMin": -60,
+			"yawMax": 60,
+			"pitchMin": -10,
+			"pitchMax": 75,
+			"baseHealth": 600,
+			"armorType": "Medium"
+		},
+		{
+			"slotId": "engine_main",
+			"type": "Engine",
+			"normalizedPosition": {
+				"x": -0.48119,
+				"y": -0.0,
+				"z": -0.002231
+			},
+			"mountForward": {
+				"x": -1,
+				"y": 0,
+				"z": 0
+			},
+			"yawMin": -60,
+			"yawMax": 60,
+			"pitchMin": -10,
+			"pitchMax": 75,
+			"baseHealth": 800,
+			"armorType": "Medium"
+		},
+		{
+			"slotId": "sensor_array",
+			"type": "Sensor",
+			"normalizedPosition": {
+				"x": 0.41881,
+				"y": -0.0,
+				"z": 0.097769
+			},
+			"mountForward": {
+				"x": 0,
+				"y": 0,
+				"z": 1
+			},
+			"yawMin": -60,
+			"yawMax": 60,
+			"pitchMin": -10,
+			"pitchMax": 75,
+			"baseHealth": 400,
+			"armorType": "Light"
+		}
+	]
+}

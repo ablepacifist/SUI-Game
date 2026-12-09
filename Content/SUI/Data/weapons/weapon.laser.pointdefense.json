@@ -1,0 +1,16 @@
+{
+	"type": "Weapon",
+	"id": "weapon.laser.pointdefense",
+	"displayName": "Point-Defense Laser",
+	"projectile": "projectile.laser.light",
+	"rangeMeters": 900,
+	"fireRateRoundsPerSec": 5,
+	"salvoCount": 1,
+	"salvoDelaySeconds": 0.1,
+	"targetPriority": "AntiFighter",
+	"turretTrackingSpeedDeg": 120,
+	"yawMinDeg": -60,
+	"yawMaxDeg": 60,
+	"pitchMinDeg": -10,
+	"pitchMaxDeg": 75
+}

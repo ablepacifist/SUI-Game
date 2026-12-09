@@ -1,0 +1,11 @@
+{
+	"type": "ScaleProfile",
+	"id": "scale.default",
+	"displayName": "Default Scale Profile",
+	"sizeScale": 1,
+	"distanceScale": 1,
+	"speedScale": 1,
+	"minCameraDistance": 4,
+	"maxCameraDistance": 15000,
+	"defaultMapRadius": 8000
+}

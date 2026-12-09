@@ -1,0 +1,59 @@
+{
+	"type": "HardpointLayout",
+	"id": "layout.structure_turbolaser_tower",
+	"displayName": "Turbolaser Tower Layout",
+	"slots": [
+		{
+			"slotId": "turret_01",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.20833333333333334,
+				"y": 0.0,
+				"z": 1.0416666666666667
+			},
+			"mountForward": {
+				"x": 1.0,
+				"y": 0.0,
+				"z": 0.0
+			},
+			"mountUp": {
+				"x": 0.0,
+				"y": 0.0,
+				"z": 1.0
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -10.0,
+			"pitchMax": 89.0,
+			"baseHealth": 800,
+			"armorType": "Heavy",
+			"defaultWeapon": "weapon.turbolaser.heavy"
+		},
+		{
+			"slotId": "turret_02",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.20833333333333334,
+				"y": 0.0,
+				"z": 1.0416666666666667
+			},
+			"mountForward": {
+				"x": 1.0,
+				"y": 0.0,
+				"z": 0.0
+			},
+			"mountUp": {
+				"x": 0.0,
+				"y": 0.0,
+				"z": 1.0
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -10.0,
+			"pitchMax": 89.0,
+			"baseHealth": 800,
+			"armorType": "Heavy",
+			"defaultWeapon": "weapon.turbolaser.heavy"
+		}
+	]
+}

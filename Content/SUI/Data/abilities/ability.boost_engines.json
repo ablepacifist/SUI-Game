@@ -1,0 +1,18 @@
+{
+	"type": "Ability",
+	"id": "ability.boost_engines",
+	"displayName": "Boost Engines",
+	"cooldownSeconds": 30,
+	"durationSeconds": 10,
+	"targetType": "Self",
+	"rangeMeters": 0,
+	"statModifiers": {
+		"speedMultiplier": 1.6,
+		"turnRateMultiplier": 1.25,
+		"shieldRechargeMultiplier": 0.5,
+		"damageMultiplier": 1,
+		"rangeMultiplier": 1
+	},
+	"projectileCount": 1,
+	"projectileSpreadDeg": 0
+}

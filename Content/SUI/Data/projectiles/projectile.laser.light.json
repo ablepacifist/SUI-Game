@@ -1,0 +1,13 @@
+{
+	"type": "Projectile",
+	"id": "projectile.laser.light",
+	"displayName": "Light Laser Bolt",
+	"damageType": "LightLaser",
+	"baseDamage": 20,
+	"speed": 900,
+	"lifetimeSeconds": 2,
+	"bypassesShields": false,
+	"isHoming": false,
+	"turnRateDeg": 90,
+	"visualKey": "bolt.blue"
+}

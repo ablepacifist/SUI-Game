@@ -1,0 +1,49 @@
+{
+	"type": "HardpointLayout",
+	"id": "layout.bomber_broadsword",
+	"displayName": "Broadsword Bomber Layout",
+	"slots": [
+		{
+			"slotId": "torpedo_port",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.2,
+				"y": -0.266667,
+				"z": -0.066667
+			},
+			"mountForward": {
+				"x": 1,
+				"y": 0,
+				"z": 0
+			},
+			"yawMin": -20,
+			"yawMax": 20,
+			"pitchMin": -20,
+			"pitchMax": 20,
+			"baseHealth": 67.5,
+			"armorType": "Medium",
+			"defaultWeapon": "weapon.torpedo.launcher"
+		},
+		{
+			"slotId": "torpedo_starboard",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.2,
+				"y": 0.266667,
+				"z": -0.066667
+			},
+			"mountForward": {
+				"x": 1,
+				"y": 0,
+				"z": 0
+			},
+			"yawMin": -20,
+			"yawMax": 20,
+			"pitchMin": -20,
+			"pitchMax": 20,
+			"baseHealth": 67.5,
+			"armorType": "Medium",
+			"defaultWeapon": "weapon.torpedo.launcher"
+		}
+	]
+}

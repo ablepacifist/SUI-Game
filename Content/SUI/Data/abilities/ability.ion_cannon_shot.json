@@ -1,0 +1,19 @@
+{
+	"type": "Ability",
+	"id": "ability.ion_cannon_shot",
+	"displayName": "Ion Cannon Shot",
+	"cooldownSeconds": 45,
+	"durationSeconds": 0,
+	"targetType": "Enemy",
+	"rangeMeters": 2500,
+	"statModifiers": {
+		"speedMultiplier": 1,
+		"turnRateMultiplier": 1,
+		"shieldRechargeMultiplier": 1,
+		"damageMultiplier": 1,
+		"rangeMultiplier": 1
+	},
+	"projectile": "projectile.ion.heavy",
+	"projectileCount": 1,
+	"projectileSpreadDeg": 0
+}

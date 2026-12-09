@@ -1,0 +1,2004 @@
+{
+	"type": "VisualSet",
+	"id": "visualset.swhero",
+	"displayName": "Star Wars Hero Ships",
+	"fallbackSet": "visualset.greybox",
+	"entries": [
+		{
+			"visualKey": "carrier_venator",
+			"mesh": "/Game/ThirdParty/SW/SM_Venator.SM_Venator",
+			"autoFitToLength": true,
+			"rotationCorrection": {
+				"pitch": 0.0,
+				"yaw": -90.0,
+				"roll": 0.0
+			},
+			"offsetCorrection": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"manualScaleMultiplier": 1,
+			"turretMounts": [
+				{
+					"x": -162.42,
+					"y": -80.55,
+					"z": 16.33
+				},
+				{
+					"x": -162.42,
+					"y": -0.0,
+					"z": 56.45
+				},
+				{
+					"x": -162.42,
+					"y": 80.55,
+					"z": 16.33
+				},
+				{
+					"x": -71.22,
+					"y": -80.55,
+					"z": 14.84
+				},
+				{
+					"x": -71.22,
+					"y": -0.0,
+					"z": 64.29
+				},
+				{
+					"x": -71.22,
+					"y": 80.55,
+					"z": 14.84
+				},
+				{
+					"x": 19.98,
+					"y": -80.55,
+					"z": 8.51
+				},
+				{
+					"x": 19.98,
+					"y": -0.0,
+					"z": 24.77
+				},
+				{
+					"x": 19.98,
+					"y": 80.55,
+					"z": 8.51
+				},
+				{
+					"x": 111.18,
+					"y": -0.0,
+					"z": 17.69
+				},
+				{
+					"x": 202.38,
+					"y": -0.0,
+					"z": 14.24
+				}
+			],
+			"turretMountNormals": [
+				{
+					"x": -0.288,
+					"y": -0.166,
+					"z": 0.943
+				},
+				{
+					"x": -0.824,
+					"y": 0.0,
+					"z": 0.566
+				},
+				{
+					"x": -0.288,
+					"y": 0.166,
+					"z": 0.943
+				},
+				{
+					"x": 0.073,
+					"y": -0.251,
+					"z": 0.965
+				},
+				{
+					"x": 0.479,
+					"y": 0.002,
+					"z": 0.878
+				},
+				{
+					"x": 0.073,
+					"y": 0.251,
+					"z": 0.965
+				},
+				{
+					"x": 0.08,
+					"y": -0.232,
+					"z": 0.969
+				},
+				{
+					"x": 0.047,
+					"y": 0.006,
+					"z": 0.999
+				},
+				{
+					"x": 0.08,
+					"y": 0.232,
+					"z": 0.969
+				},
+				{
+					"x": 0.061,
+					"y": -0.004,
+					"z": 0.998
+				},
+				{
+					"x": 0.046,
+					"y": -0.003,
+					"z": 0.999
+				}
+			]
+		},
+		{
+			"visualKey": "frigate_nebulon_b",
+			"mesh": "/Game/ThirdParty/SW/SM_NebulonB.SM_NebulonB",
+			"autoFitToLength": true,
+			"rotationCorrection": {
+				"pitch": 0.0,
+				"yaw": 90.0,
+				"roll": 0.0
+			},
+			"offsetCorrection": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"manualScaleMultiplier": 1,
+			"turretMounts": [
+				{
+					"x": -97.18,
+					"y": 0.45,
+					"z": 28.42
+				},
+				{
+					"x": -30.68,
+					"y": 0.45,
+					"z": 24.73
+				},
+				{
+					"x": 35.82,
+					"y": 0.45,
+					"z": 39.45
+				},
+				{
+					"x": 102.32,
+					"y": -17.36,
+					"z": 26.78
+				},
+				{
+					"x": 102.32,
+					"y": 0.45,
+					"z": 43.43
+				},
+				{
+					"x": 102.32,
+					"y": 18.26,
+					"z": 25.86
+				}
+			],
+			"turretMountNormals": [
+				{
+					"x": 0.031,
+					"y": 0.0,
+					"z": 1.0
+				},
+				{
+					"x": 0.0,
+					"y": 0.0,
+					"z": 1.0
+				},
+				{
+					"x": -0.194,
+					"y": 0.0,
+					"z": 0.981
+				},
+				{
+					"x": 0.0,
+					"y": -0.736,
+					"z": 0.677
+				},
+				{
+					"x": 0.0,
+					"y": 0.0,
+					"z": 1.0
+				},
+				{
+					"x": 0.0,
+					"y": 0.703,
+					"z": 0.711
+				}
+			]
+		},
+		{
+			"visualKey": "frigate_mc40a",
+			"mesh": "/Game/ThirdParty/SW/SM_MC40a.SM_MC40a",
+			"autoFitToLength": true,
+			"rotationCorrection": {
+				"pitch": 0.0,
+				"yaw": -90.0,
+				"roll": 0.0
+			},
+			"offsetCorrection": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"manualScaleMultiplier": 1,
+			"turretMounts": [
+				{
+					"x": -97.63,
+					"y": -48.69,
+					"z": 12.18
+				},
+				{
+					"x": -97.63,
+					"y": 0.0,
+					"z": 20.9
+				},
+				{
+					"x": -97.63,
+					"y": 48.69,
+					"z": 12.18
+				},
+				{
+					"x": -31.13,
+					"y": -48.69,
+					"z": 14.56
+				},
+				{
+					"x": -31.13,
+					"y": 0.0,
+					"z": 30.35
+				},
+				{
+					"x": -31.13,
+					"y": 48.69,
+					"z": 14.56
+				},
+				{
+					"x": 35.37,
+					"y": 0.0,
+					"z": 34.35
+				},
+				{
+					"x": 101.87,
+					"y": 0.0,
+					"z": 21.25
+				}
+			],
+			"turretMountNormals": [
+				{
+					"x": -0.08,
+					"y": -0.249,
+					"z": 0.965
+				},
+				{
+					"x": -0.067,
+					"y": 0.059,
+					"z": 0.996
+				},
+				{
+					"x": -0.08,
+					"y": 0.249,
+					"z": 0.965
+				},
+				{
+					"x": 0.006,
+					"y": -0.273,
+					"z": 0.962
+				},
+				{
+					"x": -0.166,
+					"y": 0.0,
+					"z": 0.986
+				},
+				{
+					"x": 0.006,
+					"y": 0.273,
+					"z": 0.962
+				},
+				{
+					"x": 0.081,
+					"y": 0.0,
+					"z": 0.997
+				},
+				{
+					"x": 0.282,
+					"y": -0.0,
+					"z": 0.959
+				}
+			]
+		},
+		{
+			"visualKey": "corvette_cr90",
+			"mesh": "/Game/ThirdParty/SW/SM_CR90.SM_CR90",
+			"autoFitToLength": true,
+			"rotationCorrection": {
+				"pitch": 0.0,
+				"yaw": -90.0,
+				"roll": 0.0
+			},
+			"offsetCorrection": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"manualScaleMultiplier": 1,
+			"turretMounts": [
+				{
+					"x": -40.85,
+					"y": -0.02,
+					"z": 7.0
+				},
+				{
+					"x": 35.15,
+					"y": -17.5,
+					"z": 1.55
+				},
+				{
+					"x": 35.15,
+					"y": -0.02,
+					"z": 9.95
+				},
+				{
+					"x": 35.15,
+					"y": 17.46,
+					"z": 1.55
+				}
+			],
+			"turretMountNormals": [
+				{
+					"x": -0.0,
+					"y": -0.195,
+					"z": 0.981
+				},
+				{
+					"x": -0.0,
+					"y": -0.321,
+					"z": 0.947
+				},
+				{
+					"x": -0.0,
+					"y": 0.0,
+					"z": 1.0
+				},
+				{
+					"x": -0.0,
+					"y": 0.321,
+					"z": 0.947
+				}
+			]
+		},
+		{
+			"visualKey": "frigate_acclamator",
+			"mesh": "/Game/ThirdParty/SW/SM_Acclamator.SM_Acclamator",
+			"autoFitToLength": true,
+			"rotationCorrection": {
+				"pitch": 0.0,
+				"yaw": -90.0,
+				"roll": 0.0
+			},
+			"offsetCorrection": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"manualScaleMultiplier": 1,
+			"turretMounts": [
+				{
+					"x": -102.09,
+					"y": 0.0,
+					"z": 23.9
+				},
+				{
+					"x": -35.59,
+					"y": -55.39,
+					"z": 15.93
+				},
+				{
+					"x": -35.59,
+					"y": 0.0,
+					"z": 54.51
+				},
+				{
+					"x": -35.59,
+					"y": 55.39,
+					"z": 15.93
+				},
+				{
+					"x": 30.91,
+					"y": -55.39,
+					"z": 12.02
+				},
+				{
+					"x": 30.91,
+					"y": 0.0,
+					"z": 21.82
+				},
+				{
+					"x": 30.91,
+					"y": 55.39,
+					"z": 12.02
+				},
+				{
+					"x": 97.41,
+					"y": 0.0,
+					"z": 16.44
+				}
+			],
+			"turretMountNormals": [
+				{
+					"x": -0.166,
+					"y": 0.0,
+					"z": 0.986
+				},
+				{
+					"x": 0.0,
+					"y": -0.172,
+					"z": 0.985
+				},
+				{
+					"x": 0.393,
+					"y": 0.08,
+					"z": 0.916
+				},
+				{
+					"x": 0.0,
+					"y": 0.172,
+					"z": 0.985
+				},
+				{
+					"x": 0.084,
+					"y": -0.171,
+					"z": 0.982
+				},
+				{
+					"x": 0.074,
+					"y": 0.0,
+					"z": 0.997
+				},
+				{
+					"x": 0.084,
+					"y": 0.171,
+					"z": 0.982
+				},
+				{
+					"x": 0.074,
+					"y": 0.0,
+					"z": 0.997
+				}
+			]
+		},
+		{
+			"visualKey": "frigate_victory",
+			"mesh": "/Game/ThirdParty/SW/SM_Victory.SM_Victory",
+			"autoFitToLength": true,
+			"rotationCorrection": {
+				"pitch": 0.0,
+				"yaw": -90.0,
+				"roll": 0.0
+			},
+			"offsetCorrection": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"manualScaleMultiplier": 1,
+			"turretMounts": [
+				{
+					"x": -99.32,
+					"y": -65.44,
+					"z": 0.98
+				},
+				{
+					"x": -99.32,
+					"y": 0.0,
+					"z": 33.6
+				},
+				{
+					"x": -99.32,
+					"y": 65.44,
+					"z": 0.98
+				},
+				{
+					"x": -32.82,
+					"y": 0.0,
+					"z": 15.08
+				},
+				{
+					"x": 33.68,
+					"y": 0.0,
+					"z": 8.59
+				},
+				{
+					"x": 100.18,
+					"y": 0.0,
+					"z": 8.55
+				}
+			],
+			"turretMountNormals": [
+				{
+					"x": 0.014,
+					"y": -0.13,
+					"z": 0.991
+				},
+				{
+					"x": -0.0,
+					"y": 0.0,
+					"z": 1.0
+				},
+				{
+					"x": 0.014,
+					"y": 0.13,
+					"z": 0.991
+				},
+				{
+					"x": 0.014,
+					"y": 0.0,
+					"z": 1.0
+				},
+				{
+					"x": 0.014,
+					"y": -0.13,
+					"z": 0.991
+				},
+				{
+					"x": 0.014,
+					"y": -0.13,
+					"z": 0.991
+				}
+			]
+		},
+		{
+			"visualKey": "frigate_lancer",
+			"mesh": "/Game/ThirdParty/SW/SM_Lancer.SM_Lancer",
+			"autoFitToLength": true,
+			"rotationCorrection": {
+				"pitch": 0.0,
+				"yaw": -90.0,
+				"roll": 0.0
+			},
+			"offsetCorrection": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"manualScaleMultiplier": 1,
+			"turretMounts": [
+				{
+					"x": -47.8,
+					"y": -0.0,
+					"z": 20.96
+				},
+				{
+					"x": 47.2,
+					"y": -0.0,
+					"z": 14.6
+				}
+			],
+			"turretMountNormals": [
+				{
+					"x": 0.15,
+					"y": 0.0,
+					"z": 0.989
+				},
+				{
+					"x": -0.164,
+					"y": 0.041,
+					"z": 0.986
+				}
+			]
+		},
+		{
+			"visualKey": "corvette_carrack",
+			"mesh": "/Game/ThirdParty/SW/SM_Carrack.SM_Carrack",
+			"autoFitToLength": true,
+			"rotationCorrection": {
+				"pitch": 0.0,
+				"yaw": -90.0,
+				"roll": 0.0
+			},
+			"offsetCorrection": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"manualScaleMultiplier": 1,
+			"turretMounts": [
+				{
+					"x": -29.87,
+					"y": -12.72,
+					"z": 16.42
+				},
+				{
+					"x": -29.87,
+					"y": -0.0,
+					"z": 17.24
+				},
+				{
+					"x": -29.87,
+					"y": 12.72,
+					"z": 16.42
+				},
+				{
+					"x": 46.13,
+					"y": -12.72,
+					"z": 16.98
+				},
+				{
+					"x": 46.13,
+					"y": -0.0,
+					"z": 16.98
+				},
+				{
+					"x": 46.13,
+					"y": 12.72,
+					"z": 16.98
+				}
+			],
+			"turretMountNormals": [
+				{
+					"x": -0.0,
+					"y": -0.823,
+					"z": 0.568
+				},
+				{
+					"x": -0.0,
+					"y": 0.0,
+					"z": 1.0
+				},
+				{
+					"x": -0.0,
+					"y": 0.823,
+					"z": 0.568
+				},
+				{
+					"x": -0.101,
+					"y": 0.0,
+					"z": 0.995
+				},
+				{
+					"x": -0.101,
+					"y": -0.0,
+					"z": 0.995
+				},
+				{
+					"x": -0.101,
+					"y": 0.0,
+					"z": 0.995
+				}
+			]
+		},
+		{
+			"visualKey": "battleship_isd",
+			"mesh": "/Game/ThirdParty/SW/SM_ISD.SM_ISD",
+			"autoFitToLength": true,
+			"rotationCorrection": {
+				"pitch": 0.0,
+				"yaw": -90.0,
+				"roll": 0.0
+			},
+			"offsetCorrection": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"manualScaleMultiplier": 1,
+			"turretMounts": [
+				{
+					"x": -277.35,
+					"y": -140.91,
+					"z": 29.01
+				},
+				{
+					"x": -277.35,
+					"y": -0.0,
+					"z": 102.47
+				},
+				{
+					"x": -277.35,
+					"y": 140.91,
+					"z": 29.01
+				},
+				{
+					"x": -142.05,
+					"y": -140.91,
+					"z": 15.13
+				},
+				{
+					"x": -142.05,
+					"y": -0.0,
+					"z": 87.0
+				},
+				{
+					"x": -142.05,
+					"y": 140.91,
+					"z": 15.13
+				},
+				{
+					"x": -6.74,
+					"y": -140.91,
+					"z": 6.73
+				},
+				{
+					"x": -6.74,
+					"y": -0.0,
+					"z": 34.98
+				},
+				{
+					"x": -6.74,
+					"y": 140.91,
+					"z": 6.73
+				},
+				{
+					"x": 128.57,
+					"y": -0.0,
+					"z": 30.23
+				},
+				{
+					"x": 263.88,
+					"y": -0.0,
+					"z": 18.16
+				}
+			],
+			"turretMountNormals": [
+				{
+					"x": 0.08,
+					"y": -0.282,
+					"z": 0.956
+				},
+				{
+					"x": 0.058,
+					"y": -0.228,
+					"z": 0.972
+				},
+				{
+					"x": 0.08,
+					"y": 0.282,
+					"z": 0.956
+				},
+				{
+					"x": 0.061,
+					"y": -0.196,
+					"z": 0.979
+				},
+				{
+					"x": 0.075,
+					"y": -0.227,
+					"z": 0.971
+				},
+				{
+					"x": 0.061,
+					"y": 0.196,
+					"z": 0.979
+				},
+				{
+					"x": 0.061,
+					"y": -0.196,
+					"z": 0.979
+				},
+				{
+					"x": 0.061,
+					"y": -0.201,
+					"z": 0.978
+				},
+				{
+					"x": 0.061,
+					"y": 0.196,
+					"z": 0.979
+				},
+				{
+					"x": 0.063,
+					"y": -0.202,
+					"z": 0.977
+				},
+				{
+					"x": 0.061,
+					"y": -0.194,
+					"z": 0.979
+				}
+			]
+		},
+		{
+			"visualKey": "battleship_isd2",
+			"mesh": "/Game/ThirdParty/SW/SM_ISD2.SM_ISD2",
+			"autoFitToLength": true,
+			"rotationCorrection": {
+				"pitch": 0.0,
+				"yaw": -90.0,
+				"roll": 0.0
+			},
+			"offsetCorrection": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"manualScaleMultiplier": 1,
+			"turretMounts": [
+				{
+					"x": -279.73,
+					"y": -142.12,
+					"z": 29.26
+				},
+				{
+					"x": -279.73,
+					"y": -0.0,
+					"z": 103.34
+				},
+				{
+					"x": -279.73,
+					"y": 142.12,
+					"z": 29.26
+				},
+				{
+					"x": -143.26,
+					"y": -142.12,
+					"z": 15.26
+				},
+				{
+					"x": -143.26,
+					"y": -0.0,
+					"z": 87.74
+				},
+				{
+					"x": -143.26,
+					"y": 142.12,
+					"z": 15.26
+				},
+				{
+					"x": -6.8,
+					"y": -142.12,
+					"z": 6.79
+				},
+				{
+					"x": -6.8,
+					"y": -0.0,
+					"z": 35.28
+				},
+				{
+					"x": -6.8,
+					"y": 142.12,
+					"z": 6.79
+				},
+				{
+					"x": 129.67,
+					"y": -0.0,
+					"z": 30.49
+				},
+				{
+					"x": 266.13,
+					"y": -0.0,
+					"z": 18.32
+				}
+			],
+			"turretMountNormals": [
+				{
+					"x": 0.08,
+					"y": -0.282,
+					"z": 0.956
+				},
+				{
+					"x": 0.058,
+					"y": -0.228,
+					"z": 0.972
+				},
+				{
+					"x": 0.08,
+					"y": 0.282,
+					"z": 0.956
+				},
+				{
+					"x": 0.061,
+					"y": -0.196,
+					"z": 0.979
+				},
+				{
+					"x": 0.075,
+					"y": -0.227,
+					"z": 0.971
+				},
+				{
+					"x": 0.061,
+					"y": 0.196,
+					"z": 0.979
+				},
+				{
+					"x": 0.061,
+					"y": -0.196,
+					"z": 0.979
+				},
+				{
+					"x": 0.061,
+					"y": -0.201,
+					"z": 0.978
+				},
+				{
+					"x": 0.061,
+					"y": 0.196,
+					"z": 0.979
+				},
+				{
+					"x": 0.063,
+					"y": -0.202,
+					"z": 0.977
+				},
+				{
+					"x": 0.061,
+					"y": -0.194,
+					"z": 0.979
+				}
+			]
+		},
+		{
+			"visualKey": "battleship_mc90",
+			"mesh": "/Game/ThirdParty/SW/SM_MC90.SM_MC90",
+			"autoFitToLength": true,
+			"rotationCorrection": {
+				"pitch": 0.0,
+				"yaw": -90.0,
+				"roll": 0.0
+			},
+			"offsetCorrection": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"manualScaleMultiplier": 1,
+			"turretMounts": [
+				{
+					"x": -271.61,
+					"y": -98.88,
+					"z": 29.64
+				},
+				{
+					"x": -271.61,
+					"y": 0.33,
+					"z": 67.86
+				},
+				{
+					"x": -271.61,
+					"y": 99.54,
+					"z": 29.42
+				},
+				{
+					"x": -134.81,
+					"y": -98.88,
+					"z": 30.39
+				},
+				{
+					"x": -134.81,
+					"y": 0.33,
+					"z": 51.75
+				},
+				{
+					"x": -134.81,
+					"y": 99.54,
+					"z": 30.08
+				},
+				{
+					"x": 1.99,
+					"y": -98.88,
+					"z": 20.65
+				},
+				{
+					"x": 1.99,
+					"y": 0.33,
+					"z": 62.16
+				},
+				{
+					"x": 1.99,
+					"y": 99.54,
+					"z": 22.36
+				},
+				{
+					"x": 138.79,
+					"y": -98.88,
+					"z": 11.47
+				},
+				{
+					"x": 138.79,
+					"y": 0.33,
+					"z": 56.74
+				},
+				{
+					"x": 138.79,
+					"y": 99.54,
+					"z": 11.16
+				},
+				{
+					"x": 275.59,
+					"y": 0.33,
+					"z": 44.9
+				}
+			],
+			"turretMountNormals": [
+				{
+					"x": -0.048,
+					"y": -0.291,
+					"z": 0.955
+				},
+				{
+					"x": -0.017,
+					"y": 0.0,
+					"z": 1.0
+				},
+				{
+					"x": -0.049,
+					"y": 0.313,
+					"z": 0.949
+				},
+				{
+					"x": 0.063,
+					"y": -0.386,
+					"z": 0.92
+				},
+				{
+					"x": 0.011,
+					"y": 0.041,
+					"z": 0.999
+				},
+				{
+					"x": 0.067,
+					"y": 0.411,
+					"z": 0.909
+				},
+				{
+					"x": 0.06,
+					"y": -0.391,
+					"z": 0.918
+				},
+				{
+					"x": 0.074,
+					"y": 0.226,
+					"z": 0.971
+				},
+				{
+					"x": 0.351,
+					"y": -0.487,
+					"z": 0.8
+				},
+				{
+					"x": 0.074,
+					"y": -0.419,
+					"z": 0.905
+				},
+				{
+					"x": 0.056,
+					"y": 0.037,
+					"z": 0.998
+				},
+				{
+					"x": 0.074,
+					"y": 0.419,
+					"z": 0.905
+				},
+				{
+					"x": 0.187,
+					"y": 0.046,
+					"z": 0.981
+				}
+			]
+		},
+		{
+			"visualKey": "battleship_dreadnought",
+			"mesh": "/Game/ThirdParty/SW/SM_Dreadnought.SM_Dreadnought",
+			"autoFitToLength": true,
+			"rotationCorrection": {
+				"pitch": 0.0,
+				"yaw": -90.0,
+				"roll": 0.0
+			},
+			"offsetCorrection": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"manualScaleMultiplier": 1,
+			"turretMounts": [
+				{
+					"x": -213.89,
+					"y": -38.91,
+					"z": 41.27
+				},
+				{
+					"x": -213.89,
+					"y": -0.0,
+					"z": 54.0
+				},
+				{
+					"x": -213.89,
+					"y": 38.91,
+					"z": 41.27
+				},
+				{
+					"x": -99.89,
+					"y": -38.91,
+					"z": 17.38
+				},
+				{
+					"x": -99.89,
+					"y": -0.0,
+					"z": 47.33
+				},
+				{
+					"x": -99.89,
+					"y": 38.91,
+					"z": 17.61
+				},
+				{
+					"x": 14.11,
+					"y": -38.91,
+					"z": 23.51
+				},
+				{
+					"x": 14.11,
+					"y": -0.0,
+					"z": 42.62
+				},
+				{
+					"x": 14.11,
+					"y": 38.91,
+					"z": 23.51
+				},
+				{
+					"x": 128.11,
+					"y": -38.91,
+					"z": 29.2
+				},
+				{
+					"x": 128.11,
+					"y": -0.0,
+					"z": 35.12
+				},
+				{
+					"x": 128.11,
+					"y": 38.91,
+					"z": 29.2
+				},
+				{
+					"x": 242.11,
+					"y": -38.91,
+					"z": 38.21
+				},
+				{
+					"x": 242.11,
+					"y": -0.0,
+					"z": 43.87
+				},
+				{
+					"x": 242.11,
+					"y": 38.91,
+					"z": 38.21
+				}
+			],
+			"turretMountNormals": [
+				{
+					"x": 0.144,
+					"y": -0.901,
+					"z": 0.409
+				},
+				{
+					"x": 0.167,
+					"y": -0.0,
+					"z": 0.986
+				},
+				{
+					"x": 0.144,
+					"y": 0.901,
+					"z": 0.409
+				},
+				{
+					"x": -0.0,
+					"y": -0.91,
+					"z": 0.414
+				},
+				{
+					"x": -0.0,
+					"y": -0.076,
+					"z": 0.997
+				},
+				{
+					"x": -0.0,
+					"y": 0.91,
+					"z": 0.414
+				},
+				{
+					"x": 0.058,
+					"y": -0.006,
+					"z": 0.998
+				},
+				{
+					"x": -0.0,
+					"y": 0.0,
+					"z": 1.0
+				},
+				{
+					"x": 0.058,
+					"y": 0.006,
+					"z": 0.998
+				},
+				{
+					"x": 0.0,
+					"y": -0.91,
+					"z": 0.414
+				},
+				{
+					"x": -0.0,
+					"y": 0.0,
+					"z": 1.0
+				},
+				{
+					"x": 0.0,
+					"y": 0.91,
+					"z": 0.414
+				},
+				{
+					"x": 0.0,
+					"y": -0.913,
+					"z": 0.408
+				},
+				{
+					"x": -0.0,
+					"y": 0.0,
+					"z": 1.0
+				},
+				{
+					"x": 0.0,
+					"y": 0.913,
+					"z": 0.408
+				}
+			]
+		},
+		{
+			"visualKey": "cruiser_interdictor",
+			"mesh": "/Game/ThirdParty/SW/SM_Interdictor.SM_Interdictor",
+			"autoFitToLength": true,
+			"rotationCorrection": {
+				"pitch": 0.0,
+				"yaw": -90.0,
+				"roll": 0.0
+			},
+			"offsetCorrection": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"manualScaleMultiplier": 1,
+			"turretMounts": [
+				{
+					"x": -86.2,
+					"y": -85.9,
+					"z": 11.28
+				},
+				{
+					"x": -86.2,
+					"y": -0.0,
+					"z": 58.12
+				},
+				{
+					"x": -86.2,
+					"y": 85.9,
+					"z": 11.58
+				},
+				{
+					"x": 2.95,
+					"y": -0.0,
+					"z": 23.28
+				}
+			],
+			"turretMountNormals": [
+				{
+					"x": 0.795,
+					"y": -0.206,
+					"z": 0.571
+				},
+				{
+					"x": 0.086,
+					"y": 0.0,
+					"z": 0.996
+				},
+				{
+					"x": 0.052,
+					"y": 0.087,
+					"z": 0.995
+				},
+				{
+					"x": 0.057,
+					"y": 0.0,
+					"z": 0.998
+				}
+			]
+		},
+		{
+			"visualKey": "cruiser_mc80b",
+			"mesh": "/Game/ThirdParty/SW/SM_MC80b.SM_MC80b",
+			"autoFitToLength": true,
+			"rotationCorrection": {
+				"pitch": 0.0,
+				"yaw": -90.0,
+				"roll": 0.0
+			},
+			"offsetCorrection": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"manualScaleMultiplier": 1,
+			"turretMounts": [
+				{
+					"x": -181.29,
+					"y": 0.0,
+					"z": 15.37
+				},
+				{
+					"x": -90.09,
+					"y": -64.54,
+					"z": 11.86
+				},
+				{
+					"x": -90.09,
+					"y": 0.0,
+					"z": 41.21
+				},
+				{
+					"x": -90.09,
+					"y": 64.54,
+					"z": 11.86
+				},
+				{
+					"x": 1.11,
+					"y": -64.54,
+					"z": 14.97
+				},
+				{
+					"x": 1.11,
+					"y": 0.0,
+					"z": 35.38
+				},
+				{
+					"x": 1.11,
+					"y": 64.54,
+					"z": 14.97
+				},
+				{
+					"x": 92.31,
+					"y": -64.54,
+					"z": 9.35
+				},
+				{
+					"x": 92.31,
+					"y": 0.0,
+					"z": 22.26
+				},
+				{
+					"x": 92.31,
+					"y": 64.54,
+					"z": 15.33
+				},
+				{
+					"x": 183.51,
+					"y": -64.54,
+					"z": 0.91
+				},
+				{
+					"x": 183.51,
+					"y": 0.0,
+					"z": 15.93
+				},
+				{
+					"x": 183.51,
+					"y": 64.54,
+					"z": 0.91
+				}
+			],
+			"turretMountNormals": [
+				{
+					"x": -0.139,
+					"y": -0.045,
+					"z": 0.989
+				},
+				{
+					"x": -0.259,
+					"y": -0.35,
+					"z": 0.9
+				},
+				{
+					"x": -0.124,
+					"y": -0.005,
+					"z": 0.992
+				},
+				{
+					"x": -0.259,
+					"y": 0.35,
+					"z": 0.9
+				},
+				{
+					"x": 0.036,
+					"y": -0.277,
+					"z": 0.96
+				},
+				{
+					"x": 0.358,
+					"y": -0.002,
+					"z": 0.934
+				},
+				{
+					"x": 0.036,
+					"y": 0.277,
+					"z": 0.96
+				},
+				{
+					"x": 0.077,
+					"y": -0.296,
+					"z": 0.952
+				},
+				{
+					"x": 0.062,
+					"y": -0.059,
+					"z": 0.996
+				},
+				{
+					"x": 0.043,
+					"y": 0.051,
+					"z": 0.998
+				},
+				{
+					"x": 0.14,
+					"y": -0.382,
+					"z": 0.914
+				},
+				{
+					"x": 0.101,
+					"y": -0.064,
+					"z": 0.993
+				},
+				{
+					"x": 0.14,
+					"y": 0.382,
+					"z": 0.914
+				}
+			]
+		},
+		{
+			"visualKey": "corvette_crusader",
+			"mesh": "/Game/ThirdParty/SW/SM_Crusader.SM_Crusader",
+			"autoFitToLength": true,
+			"rotationCorrection": {
+				"pitch": 0.0,
+				"yaw": -90.0,
+				"roll": 0.0
+			},
+			"offsetCorrection": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"manualScaleMultiplier": 1,
+			"turretMounts": [
+				{
+					"x": -17.14,
+					"y": -9.92,
+					"z": 2.14
+				},
+				{
+					"x": -17.14,
+					"y": -0.0,
+					"z": 9.84
+				},
+				{
+					"x": -17.14,
+					"y": 9.92,
+					"z": 2.14
+				},
+				{
+					"x": 13.26,
+					"y": -0.0,
+					"z": 9.08
+				}
+			],
+			"turretMountNormals": [
+				{
+					"x": 0.0,
+					"y": 0.707,
+					"z": 0.707
+				},
+				{
+					"x": -0.0,
+					"y": 0.0,
+					"z": 1.0
+				},
+				{
+					"x": 0.0,
+					"y": -0.707,
+					"z": 0.707
+				},
+				{
+					"x": -0.0,
+					"y": 0.0,
+					"z": 1.0
+				}
+			]
+		},
+		{
+			"visualKey": "corvette_mc30c",
+			"mesh": "/Game/ThirdParty/SW/SM_MC30c.SM_MC30c",
+			"autoFitToLength": true,
+			"rotationCorrection": {
+				"pitch": 0.0,
+				"yaw": -90.0,
+				"roll": 0.0
+			},
+			"offsetCorrection": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"manualScaleMultiplier": 1,
+			"turretMounts": [
+				{
+					"x": -33.69,
+					"y": -0.0,
+					"z": 8.13
+				},
+				{
+					"x": 42.31,
+					"y": -9.25,
+					"z": 5.13
+				},
+				{
+					"x": 42.31,
+					"y": -0.0,
+					"z": 6.56
+				},
+				{
+					"x": 42.31,
+					"y": 9.25,
+					"z": 5.13
+				}
+			],
+			"turretMountNormals": [
+				{
+					"x": -0.003,
+					"y": -0.084,
+					"z": 0.996
+				},
+				{
+					"x": 0.006,
+					"y": -0.501,
+					"z": 0.865
+				},
+				{
+					"x": -0.02,
+					"y": -0.101,
+					"z": 0.995
+				},
+				{
+					"x": 0.006,
+					"y": 0.501,
+					"z": 0.865
+				}
+			]
+		},
+		{
+			"visualKey": "bomber_broadsword",
+			"mesh": "/Game/ThirdParty/SW/SM_Broadsword.SM_Broadsword",
+			"autoFitToLength": true,
+			"rotationCorrection": {
+				"pitch": 0.0,
+				"yaw": -90.0,
+				"roll": 0.0
+			},
+			"offsetCorrection": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"manualScaleMultiplier": 1,
+			"turretMounts": [
+				{
+					"x": -3.1,
+					"y": 0.01,
+					"z": 7.96
+				},
+				{
+					"x": 0.7,
+					"y": 0.01,
+					"z": 5.53
+				},
+				{
+					"x": 4.5,
+					"y": 0.01,
+					"z": 1.72
+				}
+			],
+			"turretMountNormals": [
+				{
+					"x": 0.0,
+					"y": 0.0,
+					"z": 1.0
+				},
+				{
+					"x": 0.934,
+					"y": 0.0,
+					"z": 0.358
+				},
+				{
+					"x": 0.245,
+					"y": 0.0,
+					"z": 0.97
+				}
+			]
+		},
+		{
+			"visualKey": "bomber_bwing",
+			"mesh": "/Game/ThirdParty/SW/SM_Bwing.SM_Bwing",
+			"autoFitToLength": true,
+			"rotationCorrection": {
+				"pitch": 0.0,
+				"yaw": -90.0,
+				"roll": 0.0
+			},
+			"offsetCorrection": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"manualScaleMultiplier": 1,
+			"turretMounts": [
+				{
+					"x": -3.69,
+					"y": -8.58,
+					"z": 1.26
+				},
+				{
+					"x": -3.69,
+					"y": -0.0,
+					"z": 17.02
+				},
+				{
+					"x": -3.69,
+					"y": 8.58,
+					"z": 1.26
+				},
+				{
+					"x": 2.39,
+					"y": -0.0,
+					"z": 16.57
+				}
+			],
+			"turretMountNormals": [
+				{
+					"x": -0.0,
+					"y": -0.006,
+					"z": 1.0
+				},
+				{
+					"x": 0.0,
+					"y": 0.0,
+					"z": 1.0
+				},
+				{
+					"x": -0.0,
+					"y": 0.006,
+					"z": 1.0
+				},
+				{
+					"x": 0.072,
+					"y": 0.0,
+					"z": 0.997
+				}
+			]
+		},
+		{
+			"visualKey": "bomber_tie_bomber",
+			"mesh": "/Game/ThirdParty/SW/SM_TIEBomber.SM_TIEBomber",
+			"autoFitToLength": true,
+			"rotationCorrection": {
+				"pitch": 0.0,
+				"yaw": 90.0,
+				"roll": -90.0
+			},
+			"offsetCorrection": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"manualScaleMultiplier": 1,
+			"turretMounts": [],
+			"turretMountNormals": []
+		},
+		{
+			"visualKey": "bomber_ywing",
+			"mesh": "/Game/ThirdParty/SW/SM_Ywing.SM_Ywing",
+			"autoFitToLength": true,
+			"rotationCorrection": {
+				"pitch": 0.0,
+				"yaw": -90.0,
+				"roll": 0.0
+			},
+			"offsetCorrection": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"manualScaleMultiplier": 1,
+			"turretMounts": [
+				{
+					"x": -3.07,
+					"y": -0.0,
+					"z": 0.76
+				},
+				{
+					"x": 0.98,
+					"y": -0.0,
+					"z": 0.45
+				},
+				{
+					"x": 5.03,
+					"y": -0.0,
+					"z": 0.72
+				}
+			],
+			"turretMountNormals": [
+				{
+					"x": 0.0,
+					"y": 0.0,
+					"z": 1.0
+				},
+				{
+					"x": -0.0,
+					"y": 0.0,
+					"z": 1.0
+				},
+				{
+					"x": 0.112,
+					"y": 0.0,
+					"z": 0.994
+				}
+			]
+		},
+		{
+			"visualKey": "fighter_dagger",
+			"mesh": "/Game/ThirdParty/SW/SM_Dagger.SM_Dagger",
+			"autoFitToLength": true,
+			"rotationCorrection": {
+				"pitch": 0.0,
+				"yaw": -90.0,
+				"roll": 0.0
+			},
+			"offsetCorrection": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"manualScaleMultiplier": 1,
+			"turretMounts": [
+				{
+					"x": -4.31,
+					"y": 0.02,
+					"z": 0.94
+				},
+				{
+					"x": -1.27,
+					"y": 0.02,
+					"z": 0.81
+				},
+				{
+					"x": 1.77,
+					"y": 0.02,
+					"z": 0.94
+				}
+			],
+			"turretMountNormals": [
+				{
+					"x": -0.149,
+					"y": -0.11,
+					"z": 0.983
+				},
+				{
+					"x": 0.36,
+					"y": 0.041,
+					"z": 0.932
+				},
+				{
+					"x": -0.001,
+					"y": 0.001,
+					"z": 1.0
+				}
+			]
+		},
+		{
+			"visualKey": "fighter_tie",
+			"mesh": "/Game/ThirdParty/SW/SM_TIEFighter.SM_TIEFighter",
+			"autoFitToLength": true,
+			"rotationCorrection": {
+				"pitch": 0.0,
+				"yaw": -90.0,
+				"roll": 90.0
+			},
+			"offsetCorrection": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"manualScaleMultiplier": 1,
+			"turretMounts": [
+				{
+					"x": -0.69,
+					"y": -0.0,
+					"z": 1.86
+				}
+			],
+			"turretMountNormals": [
+				{
+					"x": -0.353,
+					"y": -0.064,
+					"z": 0.933
+				}
+			]
+		},
+		{
+			"visualKey": "fighter_xwing",
+			"mesh": "/Game/ThirdParty/SW/SM_Xwing.SM_Xwing",
+			"autoFitToLength": true,
+			"rotationCorrection": {
+				"pitch": 0.0,
+				"yaw": -90.0,
+				"roll": 0.0
+			},
+			"offsetCorrection": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"manualScaleMultiplier": 1,
+			"turretMounts": [],
+			"turretMountNormals": []
+		},
+		{
+			"visualKey": "interceptor_awing",
+			"mesh": "/Game/ThirdParty/SW/SM_Awing.SM_Awing",
+			"autoFitToLength": true,
+			"rotationCorrection": {
+				"pitch": 0.0,
+				"yaw": -90.0,
+				"roll": 0.0
+			},
+			"offsetCorrection": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"manualScaleMultiplier": 1,
+			"turretMounts": [
+				{
+					"x": -3.55,
+					"y": 0.0,
+					"z": 1.29
+				},
+				{
+					"x": 0.63,
+					"y": 0.0,
+					"z": 1.23
+				}
+			],
+			"turretMountNormals": [
+				{
+					"x": -0.049,
+					"y": 0.542,
+					"z": 0.839
+				},
+				{
+					"x": 0.223,
+					"y": -0.487,
+					"z": 0.845
+				}
+			]
+		},
+		{
+			"visualKey": "interceptor_tie_interceptor",
+			"mesh": "/Game/ThirdParty/SW/SM_TIEInterceptor.SM_TIEInterceptor",
+			"autoFitToLength": true,
+			"rotationCorrection": {
+				"pitch": 0.0,
+				"yaw": 90.0,
+				"roll": -90.0
+			},
+			"offsetCorrection": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"manualScaleMultiplier": 1,
+			"turretMounts": [
+				{
+					"x": -2.09,
+					"y": -0.0,
+					"z": -2.57
+				},
+				{
+					"x": 2.09,
+					"y": -0.0,
+					"z": -2.58
+				}
+			],
+			"turretMountNormals": [
+				{
+					"x": -0.736,
+					"y": -0.146,
+					"z": 0.661
+				},
+				{
+					"x": 0.729,
+					"y": -0.146,
+					"z": 0.668
+				}
+			]
+		},
+		{
+			"visualKey": "transport_shuttle",
+			"mesh": "/Game/ThirdParty/SW/SM_Shuttle.SM_Shuttle",
+			"autoFitToLength": true,
+			"rotationCorrection": {
+				"pitch": 0.0,
+				"yaw": -90.0,
+				"roll": 0.0
+			},
+			"offsetCorrection": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"manualScaleMultiplier": 1,
+			"turretMounts": [
+				{
+					"x": -5.52,
+					"y": 0.0,
+					"z": 20.66
+				},
+				{
+					"x": -1.72,
+					"y": 0.0,
+					"z": 20.3
+				},
+				{
+					"x": 2.08,
+					"y": 0.0,
+					"z": 14.74
+				},
+				{
+					"x": 5.88,
+					"y": 0.0,
+					"z": 9.19
+				}
+			],
+			"turretMountNormals": [
+				{
+					"x": 0.0,
+					"y": 0.0,
+					"z": 1.0
+				},
+				{
+					"x": 0.825,
+					"y": 0.0,
+					"z": 0.565
+				},
+				{
+					"x": 0.825,
+					"y": -0.0,
+					"z": 0.565
+				},
+				{
+					"x": 0.825,
+					"y": -0.0,
+					"z": 0.565
+				}
+			]
+		}
+	]
+}

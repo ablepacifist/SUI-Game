@@ -1,0 +1,16 @@
+{
+	"type": "AiProfile",
+	"id": "ai.hard",
+	"displayName": "Hard",
+	"decisionIntervalSeconds": 0.75,
+	"reinforceIntervalSeconds": 6,
+	"attackPopulation": 10,
+	"maxGatherSeconds": 60,
+	"regroupPopulation": 3,
+	"focusFire": true,
+	"targetShieldGenerators": true,
+	"counterPick": true,
+	"huntFlagship": true,
+	"useAbilities": true,
+	"abilityChance": 0.9
+}

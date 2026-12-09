@@ -1,0 +1,47 @@
+{
+	"type": "FleetRoster",
+	"id": "roster.separatist.default",
+	"displayName": "Imperial Fleet Reserve",
+	"entries": [
+		{
+			"ship": "ship.frigate.acclamator",
+			"count": 1
+		},
+		{
+			"ship": "ship.battleship.isd",
+			"count": 1
+		},
+		{
+			"ship": "ship.battleship.isd2",
+			"count": 1
+		},
+		{
+			"ship": "ship.cruiser.interdictor",
+			"count": 1
+		},
+		{
+			"ship": "ship.frigate.victory",
+			"count": 2
+		},
+		{
+			"ship": "ship.frigate.lancer_aa",
+			"count": 2
+		},
+		{
+			"ship": "ship.corvette.carrack",
+			"count": 3
+		},
+		{
+			"squadron": "squadron.fighter.tie",
+			"count": 3
+		},
+		{
+			"squadron": "squadron.interceptor.tie_interceptor",
+			"count": 2
+		},
+		{
+			"squadron": "squadron.bomber.tie_bomber",
+			"count": 2
+		}
+	]
+}

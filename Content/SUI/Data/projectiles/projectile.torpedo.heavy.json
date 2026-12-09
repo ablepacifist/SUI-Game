@@ -1,0 +1,13 @@
+{
+	"type": "Projectile",
+	"id": "projectile.torpedo.heavy",
+	"displayName": "Proton Torpedo",
+	"damageType": "Torpedo",
+	"baseDamage": 350,
+	"speed": 250,
+	"lifetimeSeconds": 8,
+	"bypassesShields": false,
+	"isHoming": true,
+	"turnRateDeg": 90,
+	"visualKey": "torpedo"
+}

@@ -1,0 +1,18 @@
+{
+	"type": "Ability",
+	"id": "ability.overcharge_weapons",
+	"displayName": "Overcharge Weapons",
+	"cooldownSeconds": 35,
+	"durationSeconds": 8,
+	"targetType": "Self",
+	"rangeMeters": 0,
+	"statModifiers": {
+		"speedMultiplier": 1,
+		"turnRateMultiplier": 1,
+		"shieldRechargeMultiplier": 0.25,
+		"damageMultiplier": 1.5,
+		"rangeMultiplier": 1
+	},
+	"projectileCount": 1,
+	"projectileSpreadDeg": 0
+}

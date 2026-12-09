@@ -1,0 +1,215 @@
+{
+	"type": "HardpointLayout",
+	"id": "layout.tr_lancer_aa",
+	"displayName": "Lancer AA Frigate Layout",
+	"slots": [
+		{
+			"slotId": "turret_01",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.136571,
+				"y": 0.0,
+				"z": 0.058589
+			},
+			"mountForward": {
+				"x": 0.988693,
+				"y": 0.0,
+				"z": -0.149953
+			},
+			"mountUp": {
+				"x": 0.149953,
+				"y": 0.0,
+				"z": 0.988693
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 225,
+			"armorType": "Heavy",
+			"defaultWeapon": "weapon.flak.burst"
+		},
+		{
+			"slotId": "turret_02",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.134857,
+				"y": 0.0,
+				"z": 0.07526
+			},
+			"mountForward": {
+				"x": 0.986471,
+				"y": 0.006811,
+				"z": 0.163795
+			},
+			"mountUp": {
+				"x": -0.163937,
+				"y": 0.040984,
+				"z": 0.985619
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 225,
+			"armorType": "Heavy",
+			"defaultWeapon": "weapon.flak.burst"
+		},
+		{
+			"slotId": "turret_03",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.136571,
+				"y": 0.0,
+				"z": 0.058589
+			},
+			"mountForward": {
+				"x": 0.988693,
+				"y": 0.0,
+				"z": -0.149953
+			},
+			"mountUp": {
+				"x": 0.149953,
+				"y": 0.0,
+				"z": 0.988693
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 225,
+			"armorType": "Heavy",
+			"defaultWeapon": "weapon.flak.burst"
+		},
+		{
+			"slotId": "turret_04",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.134857,
+				"y": 0.0,
+				"z": 0.07526
+			},
+			"mountForward": {
+				"x": 0.986471,
+				"y": 0.006811,
+				"z": 0.163795
+			},
+			"mountUp": {
+				"x": -0.163937,
+				"y": 0.040984,
+				"z": 0.985619
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 225,
+			"armorType": "Heavy",
+			"defaultWeapon": "weapon.flak.burst"
+		},
+		{
+			"slotId": "turret_05",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.136571,
+				"y": 0.0,
+				"z": 0.058589
+			},
+			"mountForward": {
+				"x": 0.988693,
+				"y": 0.0,
+				"z": -0.149953
+			},
+			"mountUp": {
+				"x": 0.149953,
+				"y": 0.0,
+				"z": 0.988693
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 225,
+			"armorType": "Heavy",
+			"defaultWeapon": "weapon.flak.burst"
+		},
+		{
+			"slotId": "turret_06",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.134857,
+				"y": 0.0,
+				"z": 0.07526
+			},
+			"mountForward": {
+				"x": 0.986471,
+				"y": 0.006811,
+				"z": 0.163795
+			},
+			"mountUp": {
+				"x": -0.163937,
+				"y": 0.040984,
+				"z": 0.985619
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 225,
+			"armorType": "Heavy",
+			"defaultWeapon": "weapon.flak.burst"
+		},
+		{
+			"slotId": "turret_07",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.136571,
+				"y": 0.0,
+				"z": 0.058589
+			},
+			"mountForward": {
+				"x": 0.988693,
+				"y": 0.0,
+				"z": -0.149953
+			},
+			"mountUp": {
+				"x": 0.149953,
+				"y": 0.0,
+				"z": 0.988693
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 225,
+			"armorType": "Heavy",
+			"defaultWeapon": "weapon.laser.pointdefense"
+		},
+		{
+			"slotId": "turret_08",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.134857,
+				"y": 0.0,
+				"z": 0.07526
+			},
+			"mountForward": {
+				"x": 0.986471,
+				"y": 0.006811,
+				"z": 0.163795
+			},
+			"mountUp": {
+				"x": -0.163937,
+				"y": 0.040984,
+				"z": 0.985619
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 225,
+			"armorType": "Heavy",
+			"defaultWeapon": "weapon.laser.pointdefense"
+		}
+	]
+}

@@ -1,0 +1,33 @@
+{
+	"type": "HardpointLayout",
+	"id": "layout.structure_ion_cannon",
+	"displayName": "Planetary Ion Cannon Layout",
+	"slots": [
+		{
+			"slotId": "ion_01",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.0,
+				"y": 0.0,
+				"z": 1.05
+			},
+			"mountForward": {
+				"x": 1.0,
+				"y": 0.0,
+				"z": 0.0
+			},
+			"mountUp": {
+				"x": 0.0,
+				"y": 0.0,
+				"z": 1.0
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -5.0,
+			"pitchMax": 89.0,
+			"baseHealth": 2000,
+			"armorType": "Heavy",
+			"defaultWeapon": "weapon.ion.planetary"
+		}
+	]
+}

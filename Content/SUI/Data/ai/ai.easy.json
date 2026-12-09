@@ -1,0 +1,15 @@
+{
+	"type": "AiProfile",
+	"id": "ai.easy",
+	"displayName": "Easy",
+	"decisionIntervalSeconds": 3,
+	"reinforceIntervalSeconds": 25,
+	"attackPopulation": 14,
+	"maxGatherSeconds": 150,
+	"regroupPopulation": 5,
+	"focusFire": false,
+	"targetShieldGenerators": false,
+	"counterPick": false,
+	"useAbilities": true,
+	"abilityChance": 0.25
+}

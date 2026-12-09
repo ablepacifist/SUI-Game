@@ -1,0 +1,59 @@
+{
+	"type": "HardpointLayout",
+	"id": "layout.structure_aa_battery",
+	"displayName": "Anti-Air Battery Layout",
+	"slots": [
+		{
+			"slotId": "flak_01",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.35,
+				"y": 0.0,
+				"z": 1.1
+			},
+			"mountForward": {
+				"x": 1.0,
+				"y": 0.0,
+				"z": 0.0
+			},
+			"mountUp": {
+				"x": 0.0,
+				"y": 0.0,
+				"z": 1.0
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -5.0,
+			"pitchMax": 89.0,
+			"baseHealth": 600,
+			"armorType": "Heavy",
+			"defaultWeapon": "weapon.flak.burst"
+		},
+		{
+			"slotId": "flak_02",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.35,
+				"y": 0.0,
+				"z": 1.1
+			},
+			"mountForward": {
+				"x": 1.0,
+				"y": 0.0,
+				"z": 0.0
+			},
+			"mountUp": {
+				"x": 0.0,
+				"y": 0.0,
+				"z": 1.0
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -5.0,
+			"pitchMax": 89.0,
+			"baseHealth": 600,
+			"armorType": "Heavy",
+			"defaultWeapon": "weapon.flak.burst"
+		}
+	]
+}

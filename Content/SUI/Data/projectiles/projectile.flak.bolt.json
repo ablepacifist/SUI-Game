@@ -1,0 +1,13 @@
+{
+	"type": "Projectile",
+	"id": "projectile.flak.bolt",
+	"displayName": "Flak Burst",
+	"damageType": "LightLaser",
+	"baseDamage": 35,
+	"speed": 1100,
+	"lifetimeSeconds": 1.4,
+	"bypassesShields": false,
+	"isHoming": false,
+	"turnRateDeg": 90,
+	"visualKey": "bolt.blue"
+}

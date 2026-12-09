@@ -1,0 +1,49 @@
+{
+	"type": "HardpointLayout",
+	"id": "layout.fighter_dagger",
+	"displayName": "Dagger Interceptor Layout",
+	"slots": [
+		{
+			"slotId": "laser_port",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.166667,
+				"y": -0.291667,
+				"z": 0
+			},
+			"mountForward": {
+				"x": 1,
+				"y": 0,
+				"z": 0
+			},
+			"yawMin": -60,
+			"yawMax": 60,
+			"pitchMin": -10,
+			"pitchMax": 75,
+			"baseHealth": 37.5,
+			"armorType": "Medium",
+			"defaultWeapon": "weapon.laser.light"
+		},
+		{
+			"slotId": "laser_starboard",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.166667,
+				"y": 0.291667,
+				"z": 0
+			},
+			"mountForward": {
+				"x": 1,
+				"y": 0,
+				"z": 0
+			},
+			"yawMin": -60,
+			"yawMax": 60,
+			"pitchMin": -10,
+			"pitchMax": 75,
+			"baseHealth": 37.5,
+			"armorType": "Medium",
+			"defaultWeapon": "weapon.laser.light"
+		}
+	]
+}

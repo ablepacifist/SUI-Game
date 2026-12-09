@@ -1,0 +1,70 @@
+{
+	"type": "HardpointLayout",
+	"id": "layout.tr_xwing",
+	"displayName": "X-Wing Layout",
+	"slots": [
+		{
+			"slotId": "torpedo_01",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.3,
+				"y": 0.0,
+				"z": 0.0
+			},
+			"mountForward": {
+				"x": 1,
+				"y": 0,
+				"z": 0
+			},
+			"yawMin": -45,
+			"yawMax": 45,
+			"pitchMin": -30,
+			"pitchMax": 40,
+			"baseHealth": 50,
+			"armorType": "Light",
+			"defaultWeapon": "weapon.torpedo.launcher"
+		},
+		{
+			"slotId": "lightlaser_01",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.0,
+				"y": 0.0,
+				"z": 0.0
+			},
+			"mountForward": {
+				"x": 1,
+				"y": 0,
+				"z": 0
+			},
+			"yawMin": -20,
+			"yawMax": 20,
+			"pitchMin": -20,
+			"pitchMax": 20,
+			"baseHealth": 50,
+			"armorType": "Light",
+			"defaultWeapon": "weapon.laser.light"
+		},
+		{
+			"slotId": "lightlaser_02",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.3,
+				"y": 0.0,
+				"z": 0.0
+			},
+			"mountForward": {
+				"x": 1,
+				"y": 0,
+				"z": 0
+			},
+			"yawMin": -20,
+			"yawMax": 20,
+			"pitchMin": -20,
+			"pitchMax": 20,
+			"baseHealth": 50,
+			"armorType": "Light",
+			"defaultWeapon": "weapon.laser.light"
+		}
+	]
+}

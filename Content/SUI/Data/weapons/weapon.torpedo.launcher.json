@@ -1,0 +1,16 @@
+{
+	"type": "Weapon",
+	"id": "weapon.torpedo.launcher",
+	"displayName": "Proton Torpedo Launcher",
+	"projectile": "projectile.torpedo.heavy",
+	"rangeMeters": 1500,
+	"fireRateRoundsPerSec": 0.25,
+	"salvoCount": 2,
+	"salvoDelaySeconds": 0.4,
+	"targetPriority": "AntiCapital",
+	"turretTrackingSpeedDeg": 90,
+	"yawMinDeg": -60,
+	"yawMaxDeg": 60,
+	"pitchMinDeg": -10,
+	"pitchMaxDeg": 75
+}

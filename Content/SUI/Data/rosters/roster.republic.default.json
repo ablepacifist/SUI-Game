@@ -1,0 +1,63 @@
+{
+	"type": "FleetRoster",
+	"id": "roster.republic.default",
+	"displayName": "Rebel Fleet Reserve",
+	"entries": [
+		{
+			"ship": "ship.carrier.venator",
+			"count": 1
+		},
+		{
+			"ship": "ship.battleship.mc90",
+			"count": 1
+		},
+		{
+			"ship": "ship.battleship.dreadnought",
+			"count": 1
+		},
+		{
+			"ship": "ship.cruiser.mc80b",
+			"count": 1
+		},
+		{
+			"ship": "ship.frigate.nebulon_b",
+			"count": 2
+		},
+		{
+			"ship": "ship.frigate.mc40a",
+			"count": 2
+		},
+		{
+			"ship": "ship.frigate.lancer",
+			"count": 2
+		},
+		{
+			"ship": "ship.corvette.cr90",
+			"count": 3
+		},
+		{
+			"ship": "ship.corvette.crusader",
+			"count": 2
+		},
+		{
+			"ship": "ship.corvette.mc30c",
+			"count": 2
+		},
+		{
+			"squadron": "squadron.fighter.xwing",
+			"count": 3
+		},
+		{
+			"squadron": "squadron.interceptor.awing",
+			"count": 2
+		},
+		{
+			"squadron": "squadron.bomber.ywing",
+			"count": 2
+		},
+		{
+			"squadron": "squadron.bomber.bwing",
+			"count": 1
+		}
+	]
+}

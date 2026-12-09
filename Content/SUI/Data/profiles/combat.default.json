@@ -1,0 +1,20 @@
+{
+	"type": "CombatRules",
+	"id": "combat.default",
+	"displayName": "Default Combat Rules",
+	"engineDestroyedSpeedMultiplier": 0.2,
+	"engineDestroyedAccelMultiplier": 0.2,
+	"sensorDestroyedRangeMultiplier": 0.5,
+	"hardpointHitHullShare": 1,
+	"hardpointHitRadiusFraction": 0.15,
+	"hardpointPickRadiusFraction": 0.12,
+	"projectileHitRadiusMeters": 1.5,
+	"muzzleOffsetMeters": 2,
+	"turretRetargetIntervalTicks": 15,
+	"turretAimToleranceDeg": 5,
+	"targetPriorityBonus": 1000,
+	"returnFireWindowSeconds": 10,
+	"pointDefenceInterceptChance": 0.6,
+	"attackStandOffFraction": 0.8,
+	"deathDespawnDelaySeconds": 3
+}

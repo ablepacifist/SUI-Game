@@ -1,0 +1,148 @@
+{
+	"type": "BattleMap",
+	"id": "map.orbit.planet01",
+	"displayName": "Orbit over Planet 01",
+	"mapRadius": 8000,
+	"maxAltitude": 4500,
+	"planetPosition": {
+		"x": 0,
+		"y": 0,
+		"z": -9000
+	},
+	"planetRadius": 6000,
+	"planetAtmosphereColor": {
+		"r": 0.25,
+		"g": 0.45,
+		"b": 0.7,
+		"a": 1
+	},
+	"sunDirection": {
+		"x": 0.75,
+		"y": -0.4,
+		"z": -0.5
+	},
+	"backgroundColor": {
+		"r": 0.01,
+		"g": 0.012,
+		"b": 0.03,
+		"a": 1
+	},
+	"sides": [
+		{
+			"factionId": "faction.republic",
+			"roster": "roster.republic.default",
+			"populationCap": 20,
+			"dropZones": [
+				{
+					"center": {
+						"x": -3500,
+						"y": 0,
+						"z": 0
+					},
+					"radius": 1500
+				}
+			],
+			"startingFleet": [
+				{
+					"definitionId": "ship.carrier.venator",
+					"position": {
+						"x": -4500,
+						"y": 0,
+						"z": 0
+					},
+					"yaw": 0,
+					"isFlagship": true
+				},
+				{
+					"definitionId": "ship.frigate.lancer",
+					"position": {
+						"x": -4000,
+						"y": -500,
+						"z": 0
+					},
+					"yaw": 0,
+					"isFlagship": false
+				},
+				{
+					"definitionId": "ship.frigate.lancer",
+					"position": {
+						"x": -4000,
+						"y": 500,
+						"z": 0
+					},
+					"yaw": 0,
+					"isFlagship": false
+				},
+				{
+					"definitionId": "ship.corvette.crusader",
+					"position": {
+						"x": -3700,
+						"y": 0,
+						"z": 150
+					},
+					"yaw": 0,
+					"isFlagship": false
+				}
+			]
+		},
+		{
+			"factionId": "faction.separatist",
+			"roster": "roster.separatist.default",
+			"populationCap": 20,
+			"dropZones": [
+				{
+					"center": {
+						"x": 3500,
+						"y": 0,
+						"z": 0
+					},
+					"radius": 1500
+				}
+			],
+			"startingFleet": [
+				{
+					"definitionId": "ship.carrier.venator",
+					"position": {
+						"x": 4500,
+						"y": 0,
+						"z": 0
+					},
+					"yaw": 180,
+					"isFlagship": true
+				},
+				{
+					"definitionId": "ship.frigate.lancer",
+					"position": {
+						"x": 4000,
+						"y": -500,
+						"z": 0
+					},
+					"yaw": 180,
+					"isFlagship": false
+				},
+				{
+					"definitionId": "ship.frigate.lancer",
+					"position": {
+						"x": 4000,
+						"y": 500,
+						"z": 0
+					},
+					"yaw": 180,
+					"isFlagship": false
+				},
+				{
+					"definitionId": "ship.corvette.crusader",
+					"position": {
+						"x": 3700,
+						"y": 0,
+						"z": 150
+					},
+					"yaw": 180,
+					"isFlagship": false
+				}
+			]
+		}
+	],
+	"victoryConditions": 3,
+	"flagshipHullMultiplier": 3
+}

@@ -1,0 +1,15 @@
+{
+	"type": "AiProfile",
+	"id": "ai.normal",
+	"displayName": "Normal",
+	"decisionIntervalSeconds": 1.5,
+	"reinforceIntervalSeconds": 12,
+	"attackPopulation": 11,
+	"maxGatherSeconds": 90,
+	"regroupPopulation": 4,
+	"focusFire": true,
+	"targetShieldGenerators": false,
+	"counterPick": true,
+	"useAbilities": true,
+	"abilityChance": 0.6
+}

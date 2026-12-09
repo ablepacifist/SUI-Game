@@ -1,0 +1,16 @@
+{
+	"type": "Weapon",
+	"id": "weapon.flak.burst",
+	"displayName": "Flak Cannon",
+	"projectile": "projectile.flak.bolt",
+	"rangeMeters": 1300,
+	"fireRateRoundsPerSec": 5,
+	"salvoCount": 3,
+	"salvoDelaySeconds": 0.07,
+	"targetPriority": "AntiFighter",
+	"turretTrackingSpeedDeg": 160,
+	"yawMinDeg": -150,
+	"yawMaxDeg": 150,
+	"pitchMinDeg": -45,
+	"pitchMaxDeg": 85
+}

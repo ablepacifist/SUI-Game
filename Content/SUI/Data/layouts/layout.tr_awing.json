@@ -1,0 +1,49 @@
+{
+	"type": "HardpointLayout",
+	"id": "layout.tr_awing",
+	"displayName": "A-Wing Layout",
+	"slots": [
+		{
+			"slotId": "missile_01",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.3,
+				"y": 0.0,
+				"z": 0.0
+			},
+			"mountForward": {
+				"x": 1,
+				"y": 0,
+				"z": 0
+			},
+			"yawMin": -60,
+			"yawMax": 60,
+			"pitchMin": -30,
+			"pitchMax": 60,
+			"baseHealth": 45,
+			"armorType": "Light",
+			"defaultWeapon": "weapon.missile.concussion"
+		},
+		{
+			"slotId": "lightlaser_01",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.3,
+				"y": 0.0,
+				"z": 0.0
+			},
+			"mountForward": {
+				"x": 1,
+				"y": 0,
+				"z": 0
+			},
+			"yawMin": -20,
+			"yawMax": 20,
+			"pitchMin": -20,
+			"pitchMax": 20,
+			"baseHealth": 45,
+			"armorType": "Light",
+			"defaultWeapon": "weapon.laser.light"
+		}
+	]
+}

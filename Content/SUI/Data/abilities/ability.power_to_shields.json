@@ -1,0 +1,18 @@
+{
+	"type": "Ability",
+	"id": "ability.power_to_shields",
+	"displayName": "Power to Shields",
+	"cooldownSeconds": 40,
+	"durationSeconds": 12,
+	"targetType": "Self",
+	"rangeMeters": 0,
+	"statModifiers": {
+		"speedMultiplier": 1,
+		"turnRateMultiplier": 1,
+		"shieldRechargeMultiplier": 4,
+		"damageMultiplier": 0.6,
+		"rangeMultiplier": 1
+	},
+	"projectileCount": 1,
+	"projectileSpreadDeg": 0
+}

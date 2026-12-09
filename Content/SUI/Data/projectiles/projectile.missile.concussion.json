@@ -1,0 +1,13 @@
+{
+	"type": "Projectile",
+	"id": "projectile.missile.concussion",
+	"displayName": "Concussion Missile",
+	"damageType": "Kinetic",
+	"baseDamage": 120,
+	"speed": 450,
+	"lifetimeSeconds": 5,
+	"bypassesShields": false,
+	"isHoming": true,
+	"turnRateDeg": 70,
+	"visualKey": "torpedo"
+}

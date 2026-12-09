@@ -1,0 +1,15 @@
+{
+	"type": "Troop",
+	"id": "crew.standard",
+	"displayName": "Crew",
+	"description": "Standard ship crew: they hold and guard their stations, and defend with a sidearm. Human scale, about 1.8 m.",
+	"maxHealth": 100,
+	"walkSpeed": 4,
+	"runSpeed": 7,
+	"role": "Crew",
+	"visualKey": "crew",
+	"weaponRangeMeters": 24,
+	"weaponDamage": 12,
+	"fireIntervalSeconds": 0.6,
+	"accuracy": 0.66
+}

@@ -1,0 +1,277 @@
+{
+	"type": "HardpointLayout",
+	"id": "layout.tr_mc40a",
+	"displayName": "MC40a Light Cruiser Layout",
+	"slots": [
+		{
+			"slotId": "turret_01",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.278943,
+				"y": -0.139114,
+				"z": 0.038637
+			},
+			"mountForward": {
+				"x": 0.996794,
+				"y": -0.019992,
+				"z": 0.077477
+			},
+			"mountUp": {
+				"x": -0.080015,
+				"y": -0.249047,
+				"z": 0.965181
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 225,
+			"armorType": "Heavy",
+			"defaultWeapon": "weapon.turbolaser.heavy"
+		},
+		{
+			"slotId": "turret_02",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.278943,
+				"y": 0.0,
+				"z": 0.061977
+			},
+			"mountForward": {
+				"x": 0.997753,
+				"y": 0.003962,
+				"z": 0.066883
+			},
+			"mountUp": {
+				"x": -0.067,
+				"y": 0.059,
+				"z": 0.996007
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 225,
+			"armorType": "Heavy",
+			"defaultWeapon": "weapon.turbolaser.heavy"
+		},
+		{
+			"slotId": "turret_03",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.278943,
+				"y": 0.139114,
+				"z": 0.038637
+			},
+			"mountForward": {
+				"x": 0.996794,
+				"y": 0.019992,
+				"z": 0.077477
+			},
+			"mountUp": {
+				"x": -0.080015,
+				"y": 0.249047,
+				"z": 0.965181
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 225,
+			"armorType": "Heavy",
+			"defaultWeapon": "weapon.ion.cannon"
+		},
+		{
+			"slotId": "turret_04",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.088943,
+				"y": -0.139114,
+				"z": 0.045303
+			},
+			"mountForward": {
+				"x": 0.999982,
+				"y": 0.001638,
+				"z": -0.005772
+			},
+			"mountUp": {
+				"x": 0.006,
+				"y": -0.272999,
+				"z": 0.961996
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 225,
+			"armorType": "Heavy",
+			"defaultWeapon": "weapon.ion.cannon"
+		},
+		{
+			"slotId": "turret_05",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.088943,
+				"y": 0.0,
+				"z": 0.091983
+			},
+			"mountForward": {
+				"x": 0.986122,
+				"y": 0.0,
+				"z": 0.166021
+			},
+			"mountUp": {
+				"x": -0.166021,
+				"y": 0.0,
+				"z": 0.986122
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 225,
+			"armorType": "Heavy",
+			"defaultWeapon": "weapon.laser.pointdefense"
+		},
+		{
+			"slotId": "turret_06",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.088943,
+				"y": 0.139114,
+				"z": 0.045306
+			},
+			"mountForward": {
+				"x": 0.999982,
+				"y": -0.001638,
+				"z": -0.005772
+			},
+			"mountUp": {
+				"x": 0.006,
+				"y": 0.272999,
+				"z": 0.961996
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 225,
+			"armorType": "Heavy",
+			"defaultWeapon": "weapon.laser.pointdefense"
+		},
+		{
+			"slotId": "turret_07",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.101057,
+				"y": 0.0,
+				"z": 0.10532
+			},
+			"mountForward": {
+				"x": 0.996716,
+				"y": 0.0,
+				"z": -0.080977
+			},
+			"mountUp": {
+				"x": 0.080977,
+				"y": 0.0,
+				"z": 0.996716
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 225,
+			"armorType": "Heavy",
+			"defaultWeapon": "weapon.turbolaser.heavy"
+		},
+		{
+			"slotId": "turret_08",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.291057,
+				"y": 0.0,
+				"z": 0.061977
+			},
+			"mountForward": {
+				"x": 0.959381,
+				"y": 0.0,
+				"z": -0.282112
+			},
+			"mountUp": {
+				"x": 0.282112,
+				"y": 0.0,
+				"z": 0.959381
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 225,
+			"armorType": "Heavy",
+			"defaultWeapon": "weapon.turbolaser.heavy"
+		},
+		{
+			"slotId": "missile_01",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.04896,
+				"y": 0.0,
+				"z": 0.000832
+			},
+			"mountForward": {
+				"x": 1,
+				"y": 0,
+				"z": 0
+			},
+			"yawMin": -60,
+			"yawMax": 60,
+			"pitchMin": -30,
+			"pitchMax": 60,
+			"baseHealth": 225,
+			"armorType": "Heavy",
+			"defaultWeapon": "weapon.missile.concussion"
+		},
+		{
+			"slotId": "missile_02",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.13466,
+				"y": 0.0,
+				"z": 0.000832
+			},
+			"mountForward": {
+				"x": 1,
+				"y": 0,
+				"z": 0
+			},
+			"yawMin": -60,
+			"yawMax": 60,
+			"pitchMin": -30,
+			"pitchMax": 60,
+			"baseHealth": 225,
+			"armorType": "Heavy",
+			"defaultWeapon": "weapon.missile.concussion"
+		},
+		{
+			"slotId": "hangar_main",
+			"type": "Hangar",
+			"normalizedPosition": {
+				"x": 0.06714,
+				"y": -0.16508,
+				"z": 0.0
+			},
+			"mountForward": {
+				"x": 0.0,
+				"y": -1.0,
+				"z": 0.0
+			},
+			"yawMin": -60,
+			"yawMax": 60,
+			"pitchMin": -10,
+			"pitchMax": 75,
+			"baseHealth": 1500,
+			"armorType": "Heavy"
+		}
+	]
+}

@@ -1,0 +1,36 @@
+{
+	"type": "TurretVisualCatalog",
+	"id": "turretvisuals.default",
+	"entries": [
+		{
+			"visualKey": "heavy",
+			"baseMesh": "/Game/ThirdParty/SW/SM_Turret_ISD.SM_Turret_ISD",
+			"wholeMesh": true,
+			"meshYawCorrectionDeg": -90,
+			"baseScale": 28
+		},
+		{
+			"visualKey": "medium",
+			"baseMesh": "/Game/ThirdParty/SW/SM_Turret_DBY.SM_Turret_DBY",
+			"wholeMesh": true,
+			"meshYawCorrectionDeg": -90,
+			"baseScale": 20
+		},
+		{
+			"visualKey": "light",
+			"baseMesh": "/Game/ThirdParty/SW/SM_Turret_DBY.SM_Turret_DBY",
+			"wholeMesh": true,
+			"meshYawCorrectionDeg": -90,
+			"baseScale": 13
+		},
+		{
+			"visualKey": "point_defence",
+			"baseMesh": "/Engine/BasicShapes/Cylinder.Cylinder",
+			"barrelMesh": "/Engine/BasicShapes/Cube.Cube",
+			"destroyedMesh": "/Engine/BasicShapes/Cube.Cube",
+			"baseScale": 5,
+			"barrelScale": 8,
+			"barrelPivotHeight": 2
+		}
+	]
+}

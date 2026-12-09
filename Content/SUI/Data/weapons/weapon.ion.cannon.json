@@ -1,0 +1,16 @@
+{
+	"type": "Weapon",
+	"id": "weapon.ion.cannon",
+	"displayName": "Ion Cannon",
+	"projectile": "projectile.ion.bolt",
+	"rangeMeters": 1800,
+	"fireRateRoundsPerSec": 0.5,
+	"salvoCount": 1,
+	"salvoDelaySeconds": 0.1,
+	"targetPriority": "AntiCapital",
+	"turretTrackingSpeedDeg": 30,
+	"yawMinDeg": -60,
+	"yawMaxDeg": 60,
+	"pitchMinDeg": -10,
+	"pitchMaxDeg": 75
+}

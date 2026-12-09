@@ -1,0 +1,15 @@
+{
+	"type": "Troop",
+	"id": "troop.marine",
+	"displayName": "Marine",
+	"description": "Boarding marines: they advance on the enemy and fight with a rifle. Human scale, about 1.8 m.",
+	"maxHealth": 120,
+	"walkSpeed": 4.5,
+	"runSpeed": 7.5,
+	"role": "Marine",
+	"visualKey": "marine",
+	"weaponRangeMeters": 28,
+	"weaponDamage": 15,
+	"fireIntervalSeconds": 0.5,
+	"accuracy": 0.72
+}

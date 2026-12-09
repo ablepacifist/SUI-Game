@@ -1,0 +1,50 @@
+{
+	"type": "TroopVisualCatalog",
+	"id": "troopvisuals.default",
+	"entries": [
+		{
+			"visualKey": "faction.republic",
+			"skeletalMesh": "/Game/ThirdParty/SW/Pilots/XWingPilot/SK_XWingPilot.SK_XWingPilot",
+			"idleAnim": "/Game/ThirdParty/SW/Pilots/XWingPilot/A_XWingPilot_Idle.A_XWingPilot_Idle",
+			"walkAnim": "/Game/ThirdParty/SW/Pilots/XWingPilot/A_XWingPilot_Walk.A_XWingPilot_Walk",
+			"runAnim": "/Game/ThirdParty/SW/Pilots/XWingPilot/A_XWingPilot_Run.A_XWingPilot_Run",
+			"fireAnim": "/Game/ThirdParty/SW/Pilots/XWingPilot/A_XWingPilot_Fire.A_XWingPilot_Fire",
+			"deathAnim": "/Game/ThirdParty/SW/Pilots/XWingPilot/A_XWingPilot_Death.A_XWingPilot_Death",
+			"heightMeters": 1.85,
+			"meshScale": 1.0,
+			"yawCorrectionDeg": -90,
+			"footZOffsetMeters": 0.15
+		},
+		{
+			"visualKey": "faction.separatist",
+			"skeletalMesh": "/Game/ThirdParty/SW/Pilots/TIEPilot/SK_TIEPilot.SK_TIEPilot",
+			"idleAnim": "/Game/ThirdParty/SW/Pilots/TIEPilot/A_TIEPilot_Idle.A_TIEPilot_Idle",
+			"walkAnim": "/Game/ThirdParty/SW/Pilots/TIEPilot/A_TIEPilot_Walk.A_TIEPilot_Walk",
+			"runAnim": "/Game/ThirdParty/SW/Pilots/TIEPilot/A_TIEPilot_Run.A_TIEPilot_Run",
+			"fireAnim": "/Game/ThirdParty/SW/Pilots/TIEPilot/A_TIEPilot_Fire.A_TIEPilot_Fire",
+			"deathAnim": "/Game/ThirdParty/SW/Pilots/TIEPilot/A_TIEPilot_Death.A_TIEPilot_Death",
+			"heightMeters": 1.85,
+			"meshScale": 1.0,
+			"yawCorrectionDeg": -90,
+			"footZOffsetMeters": 0.15
+		},
+		{
+			"visualKey": "crew",
+			"heightMeters": 1.8,
+			"yawCorrectionDeg": -90,
+			"footZOffsetMeters": 0
+		},
+		{
+			"visualKey": "marine",
+			"heightMeters": 1.85,
+			"yawCorrectionDeg": -90,
+			"footZOffsetMeters": 0
+		}
+	],
+	"fallback": {
+		"visualKey": "default",
+		"heightMeters": 1.8,
+		"yawCorrectionDeg": -90,
+		"footZOffsetMeters": 0
+	}
+}

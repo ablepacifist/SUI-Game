@@ -1,0 +1,459 @@
+{
+	"type": "HardpointLayout",
+	"id": "layout.tr_mc90",
+	"displayName": "MC90 Star Cruiser Layout",
+	"slots": [
+		{
+			"slotId": "turret_01",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.301789,
+				"y": -0.109867,
+				"z": 0.036468
+			},
+			"mountForward": {
+				"x": 0.998846,
+				"y": -0.013998,
+				"z": 0.045938
+			},
+			"mountUp": {
+				"x": -0.048024,
+				"y": -0.291144,
+				"z": 0.955473
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 400,
+			"armorType": "Capital",
+			"defaultWeapon": "weapon.turbolaser.heavy"
+		},
+		{
+			"slotId": "turret_02",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.301789,
+				"y": 0.000367,
+				"z": 0.079801
+			},
+			"mountForward": {
+				"x": 0.999856,
+				"y": 0.0,
+				"z": 0.016998
+			},
+			"mountUp": {
+				"x": -0.016998,
+				"y": 0.0,
+				"z": 0.999856
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 400,
+			"armorType": "Capital",
+			"defaultWeapon": "weapon.turbolaser.heavy"
+		},
+		{
+			"slotId": "turret_03",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.301789,
+				"y": 0.1106,
+				"z": 0.036468
+			},
+			"mountForward": {
+				"x": 0.9988,
+				"y": 0.015341,
+				"z": 0.046512
+			},
+			"mountUp": {
+				"x": -0.048976,
+				"y": 0.312848,
+				"z": 0.94854
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 400,
+			"armorType": "Capital",
+			"defaultWeapon": "weapon.turbolaser.heavy"
+		},
+		{
+			"slotId": "turret_04",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.149789,
+				"y": -0.109867,
+				"z": 0.036468
+			},
+			"mountForward": {
+				"x": 0.998012,
+				"y": 0.024382,
+				"z": -0.058112
+			},
+			"mountUp": {
+				"x": 0.06302,
+				"y": -0.386123,
+				"z": 0.920292
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 400,
+			"armorType": "Capital",
+			"defaultWeapon": "weapon.turbolaser.heavy"
+		},
+		{
+			"slotId": "turret_05",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.149789,
+				"y": 0.000367,
+				"z": 0.063134
+			},
+			"mountForward": {
+				"x": 0.999939,
+				"y": -0.000451,
+				"z": -0.010992
+			},
+			"mountUp": {
+				"x": 0.011001,
+				"y": 0.041004,
+				"z": 0.999098
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 400,
+			"armorType": "Capital",
+			"defaultWeapon": "weapon.turbolaser.heavy"
+		},
+		{
+			"slotId": "turret_06",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.149789,
+				"y": 0.1106,
+				"z": 0.039801
+			},
+			"mountForward": {
+				"x": 0.997752,
+				"y": -0.027608,
+				"z": -0.061059
+			},
+			"mountUp": {
+				"x": 0.06701,
+				"y": 0.411064,
+				"z": 0.90914
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 400,
+			"armorType": "Capital",
+			"defaultWeapon": "weapon.turbolaser.heavy"
+		},
+		{
+			"slotId": "turret_07",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.002211,
+				"y": -0.109867,
+				"z": 0.026468
+			},
+			"mountForward": {
+				"x": 0.998197,
+				"y": 0.023521,
+				"z": -0.055223
+			},
+			"mountUp": {
+				"x": 0.060024,
+				"y": -0.391156,
+				"z": 0.918365
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 400,
+			"armorType": "Capital",
+			"defaultWeapon": "weapon.turbolaser.heavy"
+		},
+		{
+			"slotId": "turret_08",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.002211,
+				"y": 0.000367,
+				"z": 0.069801
+			},
+			"mountForward": {
+				"x": 0.997257,
+				"y": -0.01678,
+				"z": -0.072095
+			},
+			"mountUp": {
+				"x": 0.074022,
+				"y": 0.226069,
+				"z": 0.971295
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 400,
+			"armorType": "Capital",
+			"defaultWeapon": "weapon.turbolaser.heavy"
+		},
+		{
+			"slotId": "turret_09",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.002211,
+				"y": 0.1106,
+				"z": 0.029801
+			},
+			"mountForward": {
+				"x": 0.9364,
+				"y": 0.18248,
+				"z": -0.299761
+			},
+			"mountUp": {
+				"x": 0.350935,
+				"y": -0.48691,
+				"z": 0.799852
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 400,
+			"armorType": "Capital",
+			"defaultWeapon": "weapon.ion.cannon"
+		},
+		{
+			"slotId": "turret_10",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.154211,
+				"y": -0.109867,
+				"z": 0.016468
+			},
+			"mountForward": {
+				"x": 0.997258,
+				"y": 0.031089,
+				"z": -0.06715
+			},
+			"mountUp": {
+				"x": 0.073998,
+				"y": -0.418987,
+				"z": 0.904972
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 400,
+			"armorType": "Capital",
+			"defaultWeapon": "weapon.ion.cannon"
+		},
+		{
+			"slotId": "turret_11",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.154211,
+				"y": 0.000367,
+				"z": 0.066468
+			},
+			"mountForward": {
+				"x": 0.998432,
+				"y": -0.002074,
+				"z": -0.055947
+			},
+			"mountUp": {
+				"x": 0.055986,
+				"y": 0.036991,
+				"z": 0.997746
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 400,
+			"armorType": "Capital",
+			"defaultWeapon": "weapon.ion.cannon"
+		},
+		{
+			"slotId": "turret_12",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.154211,
+				"y": 0.1106,
+				"z": 0.023134
+			},
+			"mountForward": {
+				"x": 0.997258,
+				"y": -0.031089,
+				"z": -0.06715
+			},
+			"mountUp": {
+				"x": 0.073998,
+				"y": 0.418987,
+				"z": 0.904972
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 400,
+			"armorType": "Capital",
+			"defaultWeapon": "weapon.laser.pointdefense"
+		},
+		{
+			"slotId": "turret_13",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.306211,
+				"y": 0.000367,
+				"z": 0.053134
+			},
+			"mountForward": {
+				"x": 0.98235,
+				"y": -0.008761,
+				"z": -0.186847
+			},
+			"mountUp": {
+				"x": 0.187052,
+				"y": 0.046013,
+				"z": 0.981272
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 400,
+			"armorType": "Capital",
+			"defaultWeapon": "weapon.laser.pointdefense"
+		},
+		{
+			"slotId": "turret_14",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.301789,
+				"y": -0.109867,
+				"z": 0.036468
+			},
+			"mountForward": {
+				"x": 0.998846,
+				"y": -0.013998,
+				"z": 0.045938
+			},
+			"mountUp": {
+				"x": -0.048024,
+				"y": -0.291144,
+				"z": 0.955473
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 400,
+			"armorType": "Capital",
+			"defaultWeapon": "weapon.laser.pointdefense"
+		},
+		{
+			"slotId": "turret_15",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": -0.301789,
+				"y": 0.000367,
+				"z": 0.079801
+			},
+			"mountForward": {
+				"x": 0.999856,
+				"y": 0.0,
+				"z": 0.016998
+			},
+			"mountUp": {
+				"x": -0.016998,
+				"y": 0.0,
+				"z": 0.999856
+			},
+			"yawMin": -180,
+			"yawMax": 180,
+			"pitchMin": -30.0,
+			"pitchMax": 85.0,
+			"baseHealth": 400,
+			"armorType": "Capital",
+			"defaultWeapon": "weapon.laser.pointdefense"
+		},
+		{
+			"slotId": "torpedo_01",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.114716,
+				"y": 0.000369,
+				"z": 0.016398
+			},
+			"mountForward": {
+				"x": 1,
+				"y": 0,
+				"z": 0
+			},
+			"yawMin": -45,
+			"yawMax": 45,
+			"pitchMin": -30,
+			"pitchMax": 40,
+			"baseHealth": 400,
+			"armorType": "Capital",
+			"defaultWeapon": "weapon.torpedo.launcher"
+		},
+		{
+			"slotId": "torpedo_02",
+			"type": "Weapon",
+			"normalizedPosition": {
+				"x": 0.152216,
+				"y": 0.000369,
+				"z": 0.016398
+			},
+			"mountForward": {
+				"x": 1,
+				"y": 0,
+				"z": 0
+			},
+			"yawMin": -45,
+			"yawMax": 45,
+			"pitchMin": -30,
+			"pitchMax": 40,
+			"baseHealth": 400,
+			"armorType": "Capital",
+			"defaultWeapon": "weapon.torpedo.launcher"
+		},
+		{
+			"slotId": "hangar_main",
+			"type": "Hangar",
+			"normalizedPosition": {
+				"x": 0.22611,
+				"y": -0.13315,
+				"z": -0.00678
+			},
+			"mountForward": {
+				"x": 0.0,
+				"y": -1.0,
+				"z": 0.0
+			},
+			"yawMin": -60,
+			"yawMax": 60,
+			"pitchMin": -30,
+			"pitchMax": 30,
+			"baseHealth": 1500,
+			"armorType": "Heavy"
+		}
+	]
+}

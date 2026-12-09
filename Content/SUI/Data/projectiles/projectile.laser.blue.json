@@ -1,0 +1,13 @@
+{
+	"type": "Projectile",
+	"id": "projectile.laser.blue",
+	"displayName": "Blue Laser Bolt",
+	"damageType": "Laser",
+	"baseDamage": 100,
+	"speed": 800,
+	"lifetimeSeconds": 3,
+	"bypassesShields": false,
+	"isHoming": false,
+	"turnRateDeg": 90,
+	"visualKey": "bolt.blue"
+}

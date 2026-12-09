@@ -1,0 +1,15 @@
+{
+	"type": "Squadron",
+	"id": "squadron.fighter.tie",
+	"displayName": "TIE Fighter Squadron",
+	"craftDefinition": "ship.fighter.tie",
+	"squadronSize": 5,
+	"defaultFormation": "formation.fighter_vic",
+	"role": "Fighter",
+	"engageRangeMeters": 3000,
+	"attackRunDistance": 800,
+	"breakoffDistance": 120,
+	"extendDistance": 400,
+	"attackRunsPerSortie": 0,
+	"cruiseThrottle": 0.75
+}

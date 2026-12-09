@@ -1,0 +1,183 @@
+{
+	"type": "DamageTable",
+	"id": "damage.default",
+	"displayName": "Standard Damage Table",
+	"entries": [
+		{
+			"damageType": "Laser",
+			"armorType": "Unarmored",
+			"multiplier": 1
+		},
+		{
+			"damageType": "Laser",
+			"armorType": "Light",
+			"multiplier": 0.5
+		},
+		{
+			"damageType": "Laser",
+			"armorType": "Medium",
+			"multiplier": 1
+		},
+		{
+			"damageType": "Laser",
+			"armorType": "Heavy",
+			"multiplier": 1
+		},
+		{
+			"damageType": "Laser",
+			"armorType": "Capital",
+			"multiplier": 1
+		},
+		{
+			"damageType": "Ion",
+			"armorType": "Unarmored",
+			"multiplier": 1.2
+		},
+		{
+			"damageType": "Ion",
+			"armorType": "Light",
+			"multiplier": 1.2
+		},
+		{
+			"damageType": "Ion",
+			"armorType": "Medium",
+			"multiplier": 1.2
+		},
+		{
+			"damageType": "Ion",
+			"armorType": "Heavy",
+			"multiplier": 0.6
+		},
+		{
+			"damageType": "Ion",
+			"armorType": "Capital",
+			"multiplier": 0.6
+		},
+		{
+			"damageType": "Kinetic",
+			"armorType": "Unarmored",
+			"multiplier": 1
+		},
+		{
+			"damageType": "Kinetic",
+			"armorType": "Light",
+			"multiplier": 1
+		},
+		{
+			"damageType": "Kinetic",
+			"armorType": "Medium",
+			"multiplier": 1.2
+		},
+		{
+			"damageType": "Kinetic",
+			"armorType": "Heavy",
+			"multiplier": 1.2
+		},
+		{
+			"damageType": "Kinetic",
+			"armorType": "Capital",
+			"multiplier": 1
+		},
+		{
+			"damageType": "Torpedo",
+			"armorType": "Unarmored",
+			"multiplier": 0.5
+		},
+		{
+			"damageType": "Torpedo",
+			"armorType": "Light",
+			"multiplier": 0.5
+		},
+		{
+			"damageType": "Torpedo",
+			"armorType": "Medium",
+			"multiplier": 1
+		},
+		{
+			"damageType": "Torpedo",
+			"armorType": "Heavy",
+			"multiplier": 0.8
+		},
+		{
+			"damageType": "Torpedo",
+			"armorType": "Capital",
+			"multiplier": 0.4
+		},
+		{
+			"damageType": "Explosive",
+			"armorType": "Unarmored",
+			"multiplier": 1
+		},
+		{
+			"damageType": "Explosive",
+			"armorType": "Light",
+			"multiplier": 1
+		},
+		{
+			"damageType": "Explosive",
+			"armorType": "Medium",
+			"multiplier": 1
+		},
+		{
+			"damageType": "Explosive",
+			"armorType": "Heavy",
+			"multiplier": 1
+		},
+		{
+			"damageType": "Explosive",
+			"armorType": "Capital",
+			"multiplier": 1
+		},
+		{
+			"damageType": "LightLaser",
+			"armorType": "Unarmored",
+			"multiplier": 1.25
+		},
+		{
+			"damageType": "LightLaser",
+			"armorType": "Light",
+			"multiplier": 1
+		},
+		{
+			"damageType": "LightLaser",
+			"armorType": "Medium",
+			"multiplier": 0.6
+		},
+		{
+			"damageType": "LightLaser",
+			"armorType": "Heavy",
+			"multiplier": 0.3
+		},
+		{
+			"damageType": "LightLaser",
+			"armorType": "Capital",
+			"multiplier": 0.15
+		}
+	],
+	"shieldEntries": [
+		{
+			"damageType": "Laser",
+			"multiplier": 1
+		},
+		{
+			"damageType": "Ion",
+			"multiplier": 2.5
+		},
+		{
+			"damageType": "Kinetic",
+			"multiplier": 0.75
+		},
+		{
+			"damageType": "Torpedo",
+			"multiplier": 1
+		},
+		{
+			"damageType": "Explosive",
+			"multiplier": 1
+		},
+		{
+			"damageType": "LightLaser",
+			"multiplier": 1
+		}
+	]
+}

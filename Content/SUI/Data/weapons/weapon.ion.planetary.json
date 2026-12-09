@@ -1,0 +1,17 @@
+{
+	"type": "Weapon",
+	"id": "weapon.ion.planetary",
+	"displayName": "Planetary Ion Cannon",
+	"description": "A ground ion cannon that fires up at capital ships in orbit. Long range, slow to fire.",
+	"projectile": "projectile.ion.planetary",
+	"rangeMeters": 3500,
+	"fireRateRoundsPerSec": 0.2,
+	"salvoCount": 1,
+	"salvoDelaySeconds": 0.1,
+	"targetPriority": "AntiCapital",
+	"turretTrackingSpeedDeg": 25,
+	"yawMinDeg": -180,
+	"yawMaxDeg": 180,
+	"pitchMinDeg": -5,
+	"pitchMaxDeg": 89
+}

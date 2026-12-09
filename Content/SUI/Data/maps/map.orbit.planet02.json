@@ -1,0 +1,361 @@
+{
+	"type": "BattleMap",
+	"id": "map.orbit.planet02",
+	"displayName": "Around Planet 02",
+	"mapRadius": 7000,
+	"maxAltitude": 4000,
+	"planetPosition": {
+		"x": 0,
+		"y": 0,
+		"z": 0
+	},
+	"planetRadius": 3000,
+	"planetAtmosphereColor": {
+		"r": 0.55,
+		"g": 0.42,
+		"b": 0.3,
+		"a": 1
+	},
+	"sunDirection": {
+		"x": 0.8,
+		"y": -0.5,
+		"z": -0.3
+	},
+	"backgroundColor": {
+		"r": 0.01,
+		"g": 0.012,
+		"b": 0.03,
+		"a": 1
+	},
+	"defaultVisualSet": "visualset.swhero",
+	"sides": [
+		{
+			"factionId": "faction.republic",
+			"roster": "roster.republic.default",
+			"populationCap": 28,
+			"dropZones": [
+				{
+					"center": {
+						"x": 4500,
+						"y": 0,
+						"z": 0
+					},
+					"radius": 1500
+				}
+			],
+			"startingFleet": [
+				{
+					"definitionId": "ship.carrier.venator",
+					"position": {
+						"x": 4389.345,
+						"y": -924.83923,
+						"z": -358.2171
+					},
+					"yaw": 0,
+					"orientation": "FaceEnemyTangent",
+					"forward": {
+						"x": 0,
+						"y": 0,
+						"z": 0
+					},
+					"up": {
+						"x": 0,
+						"y": 0,
+						"z": 0
+					},
+					"isFlagship": true
+				},
+				{
+					"definitionId": "ship.frigate.nebulon_b",
+					"position": {
+						"x": 4564.673,
+						"y": -282.19974,
+						"z": -644.3974
+					},
+					"yaw": 0,
+					"orientation": "FaceEnemyTangent",
+					"forward": {
+						"x": 0,
+						"y": 0,
+						"z": 0
+					},
+					"up": {
+						"x": 0,
+						"y": 0,
+						"z": 0
+					},
+					"isFlagship": false
+				},
+				{
+					"definitionId": "ship.frigate.mc40a",
+					"position": {
+						"x": 4324.673,
+						"y": -642.6395,
+						"z": 286.18033
+					},
+					"yaw": 0,
+					"orientation": "FaceEnemyTangent",
+					"forward": {
+						"x": 0,
+						"y": 0,
+						"z": 0
+					},
+					"up": {
+						"x": 0,
+						"y": 0,
+						"z": 0
+					},
+					"isFlagship": false
+				},
+				{
+					"definitionId": "ship.corvette.cr90",
+					"position": {
+						"x": 4645.556,
+						"y": -186.43765,
+						"z": -72.21272
+					},
+					"yaw": 0,
+					"orientation": "FaceEnemyTangent",
+					"forward": {
+						"x": 0,
+						"y": 0,
+						"z": 0
+					},
+					"up": {
+						"x": 0,
+						"y": 0,
+						"z": 0
+					},
+					"isFlagship": false
+				}
+			]
+		},
+		{
+			"factionId": "faction.separatist",
+			"roster": "roster.separatist.default",
+			"populationCap": 20,
+			"dropZones": [
+				{
+					"center": {
+						"x": -1446.2721,
+						"y": 3973.5999,
+						"z": 1539.0906
+					},
+					"radius": 1500
+				}
+			],
+			"startingFleet": [
+				{
+					"definitionId": "ship.frigate.acclamator",
+					"position": {
+						"x": -2349.8794,
+						"y": 3578.6519,
+						"z": 1386.1157
+					},
+					"yaw": 0,
+					"orientation": "FaceEnemyTangent",
+					"forward": {
+						"x": 0,
+						"y": 0,
+						"z": 0
+					},
+					"up": {
+						"x": 0,
+						"y": 0,
+						"z": 0
+					},
+					"isFlagship": true
+				},
+				{
+					"definitionId": "ship.frigate.victory",
+					"position": {
+						"x": -1936.6431,
+						"y": 3701.8684,
+						"z": 1968.9343
+					},
+					"yaw": 0,
+					"orientation": "FaceEnemyTangent",
+					"forward": {
+						"x": 0,
+						"y": 0,
+						"z": 0
+					},
+					"up": {
+						"x": 0,
+						"y": 0,
+						"z": 0
+					},
+					"isFlagship": false
+				},
+				{
+					"definitionId": "ship.frigate.lancer_aa",
+					"position": {
+						"x": -1859.5085,
+						"y": 3850.383,
+						"z": 956.2719
+					},
+					"yaw": 0,
+					"orientation": "FaceEnemyTangent",
+					"forward": {
+						"x": 0,
+						"y": 0,
+						"z": 0
+					},
+					"up": {
+						"x": 0,
+						"y": 0,
+						"z": 0
+					},
+					"isFlagship": false
+				},
+				{
+					"definitionId": "ship.corvette.carrack",
+					"position": {
+						"x": -1682.3798,
+						"y": 4042.2095,
+						"z": 1565.665
+					},
+					"yaw": 0,
+					"orientation": "FaceEnemyTangent",
+					"forward": {
+						"x": 0,
+						"y": 0,
+						"z": 0
+					},
+					"up": {
+						"x": 0,
+						"y": 0,
+						"z": 0
+					},
+					"isFlagship": false
+				}
+			]
+		}
+	],
+	"bodies": [
+		{
+			"id": "planet02",
+			"kind": "Moon",
+			"position": {
+				"x": 0,
+				"y": 0,
+				"z": 0
+			},
+			"radius": 3000,
+			"orientation": {
+				"x": 0,
+				"y": 0,
+				"z": 0,
+				"w": 1
+			},
+			"definesLocalFrame": true,
+			"routeAround": true,
+			"atmosphereHeight": 150,
+			"atmosphereColor": {
+				"r": 0.55,
+				"g": 0.42,
+				"b": 0.3,
+				"a": 1
+			},
+			"surfaceSites": [
+				{
+					"id": "site.imperial_outpost",
+					"latitudeDeg": 20,
+					"longitudeDeg": 110,
+					"radius": 400,
+					"structures": [
+						{
+							"definitionId": "ship.structure.shield_generator",
+							"factionId": "faction.separatist",
+							"eastMeters": 0,
+							"northMeters": 0,
+							"headingDeg": 0
+						},
+						{
+							"definitionId": "ship.structure.turbolaser_tower",
+							"factionId": "faction.separatist",
+							"eastMeters": 140,
+							"northMeters": 0,
+							"headingDeg": 0
+						},
+						{
+							"definitionId": "ship.structure.turbolaser_tower",
+							"factionId": "faction.separatist",
+							"eastMeters": -140,
+							"northMeters": 0,
+							"headingDeg": 0
+						},
+						{
+							"definitionId": "ship.structure.turbolaser_tower",
+							"factionId": "faction.separatist",
+							"eastMeters": 0,
+							"northMeters": 160,
+							"headingDeg": 0
+						},
+						{
+							"definitionId": "ship.structure.ion_cannon",
+							"factionId": "faction.separatist",
+							"eastMeters": 220,
+							"northMeters": 200,
+							"headingDeg": 0
+						},
+						{
+							"definitionId": "ship.structure.aa_battery",
+							"factionId": "faction.separatist",
+							"eastMeters": -230,
+							"northMeters": 200,
+							"headingDeg": 0
+						},
+						{
+							"definitionId": "ship.structure.aa_battery",
+							"factionId": "faction.separatist",
+							"eastMeters": 230,
+							"northMeters": -160,
+							"headingDeg": 0
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "bigplanet",
+			"kind": "Planet",
+			"position": {
+				"x": 0,
+				"y": 0,
+				"z": -60000
+			},
+			"radius": 18000,
+			"definesLocalFrame": false,
+			"routeAround": true,
+			"surfaceGravity": 30,
+			"orbitParentId": "planet02",
+			"orbitSpeedScale": 5,
+			"atmosphereHeight": 1200,
+			"atmosphereColor": {
+				"r": 0.35,
+				"g": 0.55,
+				"b": 0.85,
+				"a": 1
+			},
+			"surfaceColorA": {
+				"r": 0.18,
+				"g": 0.3,
+				"b": 0.5,
+				"a": 1
+			},
+			"surfaceColorB": {
+				"r": 0.6,
+				"g": 0.72,
+				"b": 0.85,
+				"a": 1
+			},
+			"surfaceSites": []
+		}
+	],
+	"boundsMode": "PlanetShell",
+	"orbitMinAltitude": 300,
+	"orbitMaxAltitude": 4000,
+	"victoryConditions": 3,
+	"flagshipHullMultiplier": 3
+}

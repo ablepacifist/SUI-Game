@@ -1,0 +1,44 @@
+{
+	"type": "InteriorLayout",
+	"id": "interior.greybox.capital",
+	"displayName": "Capital ship interior (greybox)",
+	"description": "Greybox deck plan: a main corridor with two cross corridors, the bridge forward, the engine room aft, two shield generator rooms, a hangar, quarters, an armoury and a med bay. Ship-local metres with the floor at Z 0; rooms overlap where they connect. Each ship stretches it to fit its own hull at load.",
+	"deckUp": { "x": 0, "y": 0, "z": 1 },
+	"rooms": [
+		{ "roomId": "corridor_main", "center": { "x": 0, "y": 0, "z": 1.6 }, "extent": { "x": 92, "y": 3.5, "z": 1.6 } },
+		{ "roomId": "cross_fwd", "center": { "x": 48, "y": 0, "z": 1.6 }, "extent": { "x": 3.5, "y": 40, "z": 1.6 } },
+		{ "roomId": "cross_aft", "center": { "x": -48, "y": 0, "z": 1.6 }, "extent": { "x": 3.5, "y": 36, "z": 1.6 } },
+		{ "roomId": "bridge", "center": { "x": 102, "y": 0, "z": 1.6 }, "extent": { "x": 14, "y": 18, "z": 1.6 }, "systemSlotId": "bridge" },
+		{ "roomId": "engine_room", "center": { "x": -104, "y": 0, "z": 2.5 }, "extent": { "x": 18, "y": 22, "z": 2.5 }, "systemSlotId": "engine_main" },
+		{ "roomId": "shield_room_port", "center": { "x": -48, "y": -46, "z": 1.6 }, "extent": { "x": 14, "y": 14, "z": 1.6 }, "systemSlotId": "shield_gen_01" },
+		{ "roomId": "shield_room_stbd", "center": { "x": -48, "y": 46, "z": 1.6 }, "extent": { "x": 14, "y": 14, "z": 1.6 }, "systemSlotId": "shield_gen_02" },
+		{ "roomId": "hangar_bay", "center": { "x": 48, "y": -64, "z": 7.0 }, "extent": { "x": 32, "y": 28, "z": 7.0 } },
+		{ "roomId": "quarters", "center": { "x": 48, "y": 52, "z": 2.5 }, "extent": { "x": 20, "y": 16, "z": 2.5 } },
+		{ "roomId": "armoury", "center": { "x": 16, "y": 8, "z": 1.6 }, "extent": { "x": 7, "y": 7, "z": 1.6 } },
+		{ "roomId": "med_bay", "center": { "x": -16, "y": -8, "z": 1.6 }, "extent": { "x": 7, "y": 7, "z": 1.6 } }
+	],
+	"spawnPoints": [
+		{ "x": 0, "y": 0, "z": 0 },
+		{ "x": 40, "y": 0, "z": 0 },
+		{ "x": -40, "y": 0, "z": 0 },
+		{ "x": 102, "y": 0, "z": 0 },
+		{ "x": -104, "y": 0, "z": 0 },
+		{ "x": 48, "y": -58, "z": 0 },
+		{ "x": 48, "y": 52, "z": 0 },
+		{ "x": -48, "y": -46, "z": 0 },
+		{ "x": -48, "y": 46, "z": 0 },
+		{ "x": 16, "y": 10, "z": 0 },
+		{ "x": -16, "y": -10, "z": 0 },
+		{ "x": 48, "y": 0, "z": 0 }
+	],
+	"windows": [
+		{ "position": { "x": 116, "y": 0, "z": 1.8 }, "forward": { "x": 1, "y": 0, "z": 0 }, "size": { "x": 16, "y": 3 } },
+		{ "position": { "x": 102, "y": 18, "z": 1.8 }, "forward": { "x": 0, "y": 1, "z": 0 }, "size": { "x": 10, "y": 2.5 } },
+		{ "position": { "x": 102, "y": -18, "z": 1.8 }, "forward": { "x": 0, "y": -1, "z": 0 }, "size": { "x": 10, "y": 2.5 } },
+		{ "position": { "x": 48, "y": -78, "z": 2.5 }, "forward": { "x": 0, "y": -1, "z": 0 }, "size": { "x": 24, "y": 5 } },
+		{ "position": { "x": 48, "y": 68, "z": 1.8 }, "forward": { "x": 0, "y": 1, "z": 0 }, "size": { "x": 12, "y": 2.5 } },
+		{ "position": { "x": -122, "y": 0, "z": 2.0 }, "forward": { "x": -1, "y": 0, "z": 0 }, "size": { "x": 14, "y": 3 } },
+		{ "position": { "x": -48, "y": -60, "z": 1.8 }, "forward": { "x": 0, "y": -1, "z": 0 }, "size": { "x": 10, "y": 2.5 } },
+		{ "position": { "x": -48, "y": 60, "z": 1.8 }, "forward": { "x": 0, "y": 1, "z": 0 }, "size": { "x": 10, "y": 2.5 } }
+	]
+}
