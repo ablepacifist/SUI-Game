@@ -1,0 +1,24 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.8",
+	"Category": "",
+	"Description": "SUI Game: space RTS with possession, round-planet battles and (later) interiors, ground and galaxy.",
+	"Modules": [
+		{ "Name": "SUICore", "Type": "Runtime", "LoadingPhase": "Default" },
+		{ "Name": "SUIData", "Type": "Runtime", "LoadingPhase": "Default" },
+		{ "Name": "SUISim", "Type": "Runtime", "LoadingPhase": "Default" },
+		{ "Name": "SUIPresentation", "Type": "Runtime", "LoadingPhase": "Default" },
+		{ "Name": "SUIControl", "Type": "Runtime", "LoadingPhase": "Default" },
+		{ "Name": "SUIUI", "Type": "Runtime", "LoadingPhase": "Default" },
+		{ "Name": "SUIGame", "Type": "Runtime", "LoadingPhase": "Default" },
+		{ "Name": "SUIEditor", "Type": "Editor", "LoadingPhase": "Default" },
+		{ "Name": "SUITests", "Type": "Editor", "LoadingPhase": "Default" }
+	],
+	"Plugins": [
+		{ "Name": "EnhancedInput", "Enabled": true },
+		{ "Name": "PythonScriptPlugin", "Enabled": true, "TargetAllowList": [ "Editor" ] },
+		{ "Name": "EditorScriptingUtilities", "Enabled": true, "TargetAllowList": [ "Editor" ] },
+		{ "Name": "ModelingToolsEditorMode", "Enabled": true, "TargetAllowList": [ "Editor" ] },
+		{ "Name": "GeometryScripting", "Enabled": true, "TargetAllowList": [ "Editor" ] }
+	]
+}

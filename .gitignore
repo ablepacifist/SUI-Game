@@ -1,0 +1,41 @@
+# Unreal Engine build and cache output, regenerated on every build
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+Build/
+Plugins/*/Binaries/
+Plugins/*/Intermediate/
+
+# IDE files, regenerate with the .uproject's "Generate Visual Studio project files"
+.vs/
+.vscode/
+.idea/
+*.sln
+*.slnx
+*.suo
+*.sdf
+*.VC.db
+*.VC.opendb
+*.code-workspace
+
+# Python caches from Tools/
+__pycache__/
+*.pyc
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Content: only the game's own folder is tracked. Marketplace packs and the converted
+# Star Wars models stay local, their licences don't allow sharing them.
+Content/*
+!Content/SUI/
+Content/SUI/_tmp/
+
+# Working documents. readme.txt is the one kept in the repo.
+Docs/
+
+# Other
+*.log
+*.tmp
