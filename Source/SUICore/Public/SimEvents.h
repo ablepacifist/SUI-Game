@@ -61,15 +61,18 @@ struct FOwnershipChangedEvent
 	uint32 Tick = 0;
 };
 
-/** A reinforcement started its hyperspace streak, From, toward its drop point, To, or arrived. */
+/** A ship started its hyperspace streak From, To, or finished it. Arriving reinforcements streak in to their drop point,
+ *  ships jumping out streak away from a jump point. */
 struct FHyperspaceArrivalEvent
 {
 	FSimEntityId EntityId;
 	FVector From = FVector::ZeroVector;
 	FVector To = FVector::ZeroVector;
-	/** False = streak started, true = arrived. */
+	/** False = streak started, true = finished. */
 	bool bCompleted = false;
 	uint32 Tick = 0;
+	/** Jumping out rather than arriving. */
+	bool bLeaving = false;
 };
 
 /** A shot struck a planet, moon or asteroid and stopped there. */

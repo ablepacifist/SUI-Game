@@ -80,18 +80,23 @@ bool FSuiContentReferencesTest::RunTest(const FString& Parameters)
 	if (TestNotNull(TEXT("planet02"), Planet02))
 	{
 		TestTrue(TEXT("shell bounds"), Planet02->BoundsMode == EBattleBoundsMode::PlanetShell);
-		// The moon we fight over, body 0, plus the big planet it orbits. Body 0 defines up. Exactly one body does.
+		// The moon we fight over, body 0, plus the big planet it orbits. Both set the up near them, so fleets can fight
+		// round either.
 		TestTrue(TEXT("moon plus the planet it orbits"), Planet02->GetBodies().Num() >= 2);
 		TestTrue(TEXT("body 0 (the moon) defines up"), Planet02->GetBodies().Num() > 0 && Planet02->GetBodies()[0].bDefinesLocalFrame);
-		int32 FrameBodies = 0; for (const FCelestialBody& OtherBody : Planet02->GetBodies()) if (OtherBody.bDefinesLocalFrame) ++FrameBodies;
-		TestEqual(TEXT("exactly one body defines up"), FrameBodies, 1);
+		for (const FCelestialBody& OtherBody : Planet02->GetBodies())
+		{
+			if (OtherBody.Kind == ECelestialBodyKind::Planet || OtherBody.Kind == ECelestialBodyKind::Moon) TestTrue(FString::Printf(TEXT("%s defines up"), *OtherBody.Id.ToString()), OtherBody.bDefinesLocalFrame);
+		}
 		TestTrue(TEXT("both victory conditions"), Planet02->HasVictoryCondition(EVictoryConditions::FleetDestroyed) && Planet02->HasVictoryCondition(EVictoryConditions::FlagshipDestroyed));
 		const FBattleSide* Republic = Planet02->FindSide(TEXT("faction.republic"));
 		if (TestNotNull(TEXT("republic side"), Republic))
 		{
 			TestNotNull(TEXT("roster resolved"), Republic->RosterDefinition);
-			// Drop zone (0, 0, 4500) in the old layout is (4500, 0, 0) here.
-			TestEqual(TEXT("drop zone in Unreal axes"), Republic->DropZones[0].Center, FVector(4500, 0, 0), 1e-3f);
+			// The Republic's home jump point, (0, 0, 4500) in the old layout, is (4500, 0, 0) here.
+			const int32 Home = Planet02->HomeJumpPointIndex(Republic->FactionId);
+			TestTrue(TEXT("home jump point in Unreal axes"), Home != INDEX_NONE && Planet02->JumpPoints[Home].Center.Equals(FVector(4500, 0, 0), 1e-3));
+			TestTrue(TEXT("more than one jump point"), Planet02->JumpPoints.Num() > 1);
 			TestTrue(TEXT("first starter is the flagship"), Republic->StartingFleet.Num() > 0 && Republic->StartingFleet[0].bIsFlagship);
 			TestTrue(TEXT("orientation enum"), Republic->StartingFleet.Num() > 0 && Republic->StartingFleet[0].Orientation == EStartingOrientation::FaceEnemyTangent);
 		}

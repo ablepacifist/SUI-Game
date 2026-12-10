@@ -89,6 +89,10 @@ public:
 	void DebugLock();
 	/** Orders the selection to attack the nearest enemy ship. */
 	void DebugAttack();
+	/** Moves the selection to a latitude, longitude and altitude round a named body, console command sui.Order.MoveToBody. */
+	void DebugMoveToBody(const FString& BodyId, double LatitudeDeg, double LongitudeDeg, double Altitude);
+	/** Sends the selection out through the nearest jump point, console command sui.JumpOut. */
+	void DebugJumpOut();
 	void DebugView(double LatitudeDeg, double LongitudeDeg, double Altitude, double Pitch, double Distance);
 	/** Puts the camera at a ship-local point looking at another, console command sui.Camera.Bay. */
 	void DebugCameraBay(const TArray<FString>& Args);
@@ -161,7 +165,7 @@ private:
 	void UpdateRadar();
 	/** Reinforcement placement: the marker follows the cursor. Click drops, right-click or Esc cancels. */
 	void UpdatePlacement();
-	/** Where the cursor ray meets the first drop zone's plane. */
+	/** The point on the cursor ray nearest the centre of the jump point it passes closest to. */
 	bool PickDropPoint(const FVector& Origin, const FVector& Direction, FVector& OutPoint) const;
 	void UpdateHotkeys();
 	void ApplyCameraToPawn();

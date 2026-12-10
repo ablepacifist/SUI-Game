@@ -11,14 +11,14 @@ FFleetAiCommander::FFleetAiCommander(FSimWorld& InWorld, FName InFactionId, FNam
 	: World(InWorld), FactionId(InFactionId), EnemyFactionId(InEnemyFactionId), Profile(InProfile)
 {
 	Random.SetSeed(Seed);
-	const FBattleSide* Side = World.Reinforcements.GetSide(FactionId);
-	if (Side && Side->DropZones.Num() > 0)
+	const int32 Home = World.Reinforcements.HomeJumpPoint(FactionId);
+	if (Home != INDEX_NONE)
 	{
-		const FVector Zone = Side->DropZones[0].Center;
+		const FVector Zone = World.Reinforcements.JumpPointCenter(Home);
 		if (World.SpaceFrame.HasFrameBody())
 		{
-			// Round map: 1.2 km from the drop zone along the surface toward the enemy, same altitude.
-			const FVector EnemyZone = World.Reinforcements.EnemyZoneCentre(FactionId, Zone);
+			// Round map: 1.2 km from the home jump point along the surface toward the enemy, same altitude.
+			const FVector EnemyZone = World.Reinforcements.EnemyHomeCentre(FactionId, Zone);
 			RallyPoint = World.SpaceFrame.MoveAlong(Zone, World.SpaceFrame.TangentToward(Zone, EnemyZone), 1200.0);
 		}
 		else
@@ -163,7 +163,8 @@ bool FFleetAiCommander::TryReinforce()
 {
 	FReinforcementSystem& R = World.Reinforcements;
 	const FBattleSide* Side = R.GetSide(FactionId);
-	if (Side == nullptr || Side->RosterDefinition == nullptr || Side->DropZones.Num() == 0) return false;
+	const int32 Home = R.HomeJumpPoint(FactionId);
+	if (Side == nullptr || Side->RosterDefinition == nullptr || Home == INDEX_NONE) return false;
 	const int32 Room = R.PopulationCap(FactionId) - R.PopulationUsed(FactionId);
 	if (Room <= 0) return false;
 
@@ -203,23 +204,24 @@ bool FFleetAiCommander::TryReinforce()
 	}
 	if (Best == nullptr) return false;
 
-	const FDropZone& Zone = Side->DropZones[0];
-	const FVector2D Offset = RandomInsideCircle() * Zone.Radius * 0.7;
+	const FVector ZoneCenter = R.JumpPointCenter(Home);
+	const double ZoneRadius = R.JumpPointRadius(Home);
+	const FVector2D Offset = RandomInsideCircle() * ZoneRadius * 0.7;
 	FVector Position;
 	FQuat Rotation;
 	int32 IgnoredCost;
 	if (World.SpaceFrame.HasFrameBody())
 	{
 		// Round map: a point in the zone's tangent disc, a little above or below, facing the enemy along the surface.
-		Position = World.SpaceFrame.OffsetInTangentPlane(Zone.Center, FMath::Atan2(Offset.X, Offset.Y), Offset.Size(), FVector::ForwardVector);
-		Position += World.SpaceFrame.LocalUp(Position) * ((Random.NextFloat() - 0.5f) * Zone.Radius * 0.3f);
-		Position = World.BattleSpace.ClampToShell(Position);
+		Position = World.SpaceFrame.OffsetInTangentPlane(ZoneCenter, FMath::Atan2(Offset.X, Offset.Y), Offset.Size(), FVector::ForwardVector);
+		Position += World.SpaceFrame.LocalUp(Position) * ((Random.NextFloat() - 0.5f) * ZoneRadius * 0.3f);
+		Position = World.BattleSpace.ClampInside(Position);
 		if (R.CanReinforce(FactionId, Best->GetId(), Position, IgnoredCost) != EReinforceResult::Accepted) return false;
 		Rotation = R.FacingEnemy(FactionId, Position);
 	}
 	else
 	{
-		Position = Zone.Center + FVector(Offset.Y, Offset.X, 0.0);
+		Position = ZoneCenter + FVector(Offset.Y, Offset.X, 0.0);
 		if (R.CanReinforce(FactionId, Best->GetId(), Position, IgnoredCost) != EReinforceResult::Accepted) return false;
 		const FVector ToCentre = -FVector(Position.X, Position.Y, 0.0);
 		Rotation = ToCentre.SizeSquared() > 1.0 ? SimMath::LookRotation(ToCentre.GetSafeNormal(), FVector::ZAxisVector) : FQuat::Identity;
@@ -295,8 +297,7 @@ FVector FFleetAiCommander::ChooseObjective(const FSimUnit* ThreatAtRally) const
 	const FSimUnit* Target = NearestEnemy(FleetCentre, TNumericLimits<double>::Max(), true);
 	if (Target == nullptr) Target = NearestEnemy(FleetCentre, TNumericLimits<double>::Max(), false);
 	if (Target) return Target->Position;
-	const FBattleSide* EnemySide = World.Reinforcements.GetSide(EnemyFactionId);
-	return EnemySide && EnemySide->DropZones.Num() > 0 ? EnemySide->DropZones[0].Center : FVector::ZeroVector;
+	return World.Reinforcements.EnemyHomeCentre(FactionId, FVector::ZeroVector);
 }
 
 FSimUnit* FFleetAiCommander::NearestEnemy(const FVector& From, double MaxDistance, bool bCapitalOnly) const
@@ -392,7 +393,7 @@ void FFleetAiCommander::CommandShips(const FVector& Objective, const FSimUnit* T
 					: Objective - ToObjective.GetSafeNormal() * StopShort;
 				SpreadScale = 0.5;
 			}
-			Destination = World.BattleSpace.ClampToShell(Frame.OffsetInTangentPlane(BasePoint, Angle, SpreadRadius * SpreadScale, FVector::ForwardVector));
+			Destination = World.BattleSpace.ClampInside(Frame.OffsetInTangentPlane(BasePoint, Angle, SpreadRadius * SpreadScale, FVector::ForwardVector));
 		}
 		else
 		{
@@ -415,8 +416,8 @@ void FFleetAiCommander::CommandShips(const FVector& Objective, const FSimUnit* T
 
 FVector FFleetAiCommander::HomePoint() const
 {
-	const FBattleSide* Side = World.Reinforcements.GetSide(FactionId);
-	return Side && Side->DropZones.Num() > 0 ? Side->DropZones[0].Center : RallyPoint;
+	const int32 Home = World.Reinforcements.HomeJumpPoint(FactionId);
+	return Home != INDEX_NONE ? World.Reinforcements.JumpPointCenter(Home) : RallyPoint;
 }
 
 FSimUnit* FFleetAiCommander::ChooseTarget(const FSimUnit& Ship, double Range) const

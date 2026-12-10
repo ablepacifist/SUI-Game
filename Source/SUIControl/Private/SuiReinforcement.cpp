@@ -8,7 +8,7 @@ void FSuiReinforcement::BeginPlacement(FName DefinitionId)
 	PlacingId = DefinitionId;
 	bHasMarker = false;
 	AltitudeOffset = 0.0;
-	LastMessage = FString::Printf(TEXT("Left-click inside a green sphere to drop %s. Hold Shift and move the mouse up/down to set the height. Right-click cancels."), *DisplayName(DefinitionId));
+	LastMessage = FString::Printf(TEXT("Left-click inside a jump point (blue sphere) to drop %s. Hold Shift and move the mouse up/down to set the height. Right-click cancels."), *DisplayName(DefinitionId));
 }
 
 void FSuiReinforcement::CancelPlacement()
@@ -71,7 +71,7 @@ FString FSuiReinforcement::Explain(EReinforceResult Result)
 	{
 	case EReinforceResult::OutOfStock:      return TEXT("none left in your fleet");
 	case EReinforceResult::PopulationCap:   return TEXT("population cap reached");
-	case EReinforceResult::OutsideDropZone: return TEXT("outside your drop zones (green spheres)");
+	case EReinforceResult::OutsideJumpPoint: return TEXT("outside every jump point (the blue spheres)");
 	case EReinforceResult::UnknownUnit:     return TEXT("not in your fleet roster");
 	case EReinforceResult::UnknownSide:     return TEXT("no such side in this battle");
 	case EReinforceResult::NotConfigured:   return TEXT("no battle running");

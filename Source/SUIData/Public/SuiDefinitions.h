@@ -177,6 +177,8 @@ struct SUIDATA_API FShipDefinition : public FSuiDefinition
 	UPROPERTY() float PitchRateDeg = 0.f;
 	/** How fast turning starts and stops, degrees per second squared, 0 = instantly. */
 	UPROPERTY() float AngularAccelerationDeg = 0.f;
+	/** Projects a gravity well this many metres round the ship, 0 = none. Ships inside it fly at normal speed. */
+	UPROPERTY() float GravityWellRadius = 0.f;
 
 	/** When attacking, circle to keep the broadside on the target. Otherwise hold nose-on and line the guns up
 	 *  without circling. */
@@ -777,12 +779,12 @@ struct SUIDATA_API FCombatRulesDefinition : public FSuiDefinition
 	UPROPERTY() float CollisionRestitution = 0.1f;
 	// Every body pulls every ship toward its centre and the pulls add up. Surface gravity grows with the body's size:
 	// GravitySurfaceAccel at GravityReferenceRadius, capped at GravityMaxSurfaceAccel, unless the body sets its own.
-	// It falls off with distance and stops at the top of the gravity well, so ships in orbit fly freely. Keep each
-	// map's orbit floor above its planet's well.
+	// It falls off with distance and stops at the top of the pull, so ships in orbit fly freely. Keep each map's orbit
+	// floor above its planet's pull.
 	UPROPERTY() float GravitySurfaceAccel = 5.88f; // m/s^2 at the surface of a reference-size body
 	UPROPERTY() float GravityReferenceRadius = 3000.f; // m
 	UPROPERTY() float GravityMaxSurfaceAccel = 30.f; // m/s^2
-	UPROPERTY() float GravityWellRadiusFraction = 0.1f; // well height as a fraction of the body's radius
+	UPROPERTY() float GravityPullRadiusFraction = 0.1f; // pull height as a fraction of the body's radius
 	UPROPERTY() float GravityDragPerSec = 0.25f; // air drag while falling. Terminal velocity is about accel / drag
 	// Touching the ground slower than this does no damage, so a craft resting on it isn't hurt.
 	UPROPERTY() float GroundRestSpeedThreshold = 3.f;     // m/s
@@ -790,10 +792,16 @@ struct SUIDATA_API FCombatRulesDefinition : public FSuiDefinition
 	UPROPERTY() float GroundFriction = 0.6f;
 	UPROPERTY() float GroundAngularDampingPerSec = 0.2f;
 	UPROPERTY() float SpinDampingPerSec = 1.0f;
+	// Gravity wells: round every body, and round ships that project one, ships fly at their normal speed. Outside every
+	// well they cruise faster the further out they are, up to CruiseSpeedMultiplier.
+	UPROPERTY() float GravityWellRadii = 2.5f; // a body's well radius in body radii, unless the body sets its own
+	UPROPERTY() float CruiseSpeedMultiplier = 8.f;
+	UPROPERTY() float CruiseRampFraction = 0.5f; // full cruise this far past a well's edge, as a fraction of its radius
 	// Reinforcements
 	UPROPERTY() float HyperspaceArrivalSeconds = 2.5f;
 	UPROPERTY() float HyperspaceArrivalDistance = 3000.f;
 	UPROPERTY() float ArrivalVulnerableSeconds = 5.f;
+	UPROPERTY() float HyperspaceDepartureSeconds = 2.5f;
 
 	// Clamped getters
 	int32 GetTurretRetargetIntervalTicks() const { return FMath::Max(1, TurretRetargetIntervalTicks); }
@@ -802,6 +810,7 @@ struct SUIDATA_API FCombatRulesDefinition : public FSuiDefinition
 	int32 GetSquadronLodIntervalMultiplier() const { return FMath::Max(1, SquadronLodIntervalMultiplier); }
 	float GetSpatialGridCellMeters() const { return FMath::Max(50.f, SpatialGridCellMeters); }
 	float GetHyperspaceArrivalSeconds() const { return FMath::Max(0.1f, HyperspaceArrivalSeconds); }
+	float GetHyperspaceDepartureSeconds() const { return FMath::Max(0.1f, HyperspaceDepartureSeconds); }
 };
 
 USTRUCT()
@@ -932,8 +941,11 @@ struct SUIDATA_API FCelestialBody
 	UPROPERTY() bool bRouteAround = false;
 	/** Surface gravity in m/s^2. 0 = worked out from the body's size. */
 	UPROPERTY() float SurfaceGravity = 0.f;
-	/** How high this body's gravity reaches above its surface. 0 = GravityWellRadiusFraction x Radius. */
-	UPROPERTY() float GravityWellAltitude = 0.f;
+	/** How high this body's pull reaches above its surface. 0 = GravityPullRadiusFraction x Radius. */
+	UPROPERTY() float GravityPullAltitude = 0.f;
+	/** Radius of the gravity well from the centre, metres. Ships inside fly at normal speed and ride along with the body.
+	 *  0 = GravityWellRadii x Radius. */
+	UPROPERTY() float GravityWellRadius = 0.f;
 	/** Height of the atmosphere above the surface, looks only. */
 	UPROPERTY() float AtmosphereHeight = 0.f;
 	UPROPERTY() FLinearColor AtmosphereColor = FLinearColor(0, 0, 0, 0);
@@ -979,16 +991,18 @@ struct SUIDATA_API FCelestialBody
 	}
 };
 
-/** A spherical area where a side may drop reinforcements in. */
+/** A sphere where ships come in from hyperspace and leave through it. Any side may use any jump point. */
 USTRUCT()
-struct SUIDATA_API FDropZone
+struct SUIDATA_API FJumpPoint
 {
 	GENERATED_BODY()
 
+	UPROPERTY() FName Id;
+	/** World position, or the offset from the body's centre when BodyId is set. */
 	UPROPERTY() FVector Center = FVector::ZeroVector;
 	UPROPERTY() float Radius = 0.f;
-
-	bool Contains(const FVector& Point) const { return FVector::DistSquared(Point, Center) <= static_cast<double>(Radius) * Radius; }
+	/** The body it moves with, None = fixed in space. */
+	UPROPERTY() FName BodyId;
 };
 
 /** One ship or squadron that starts the battle on the map. */
@@ -1021,7 +1035,8 @@ struct SUIDATA_API FBattleSide
 	const FFleetRosterDefinition* RosterDefinition = nullptr; // resolved
 	/** Maximum total population of reinforced and starting units alive at once. */
 	UPROPERTY() int32 PopulationCap = 20;
-	UPROPERTY() TArray<FDropZone> DropZones;
+	/** The jump point this side's fleet starts near. The AI calls its reinforcements in here. */
+	UPROPERTY() FName HomeJumpPoint;
 	UPROPERTY() TArray<FStartingUnit> StartingFleet;
 };
 
@@ -1049,11 +1064,13 @@ struct SUIDATA_API FBattleMapDefinition : public FSuiDefinition
 	UPROPERTY() FName DefaultVisualSet;
 
 	UPROPERTY() TArray<FBattleSide> Sides;
+	/** Where ships enter and leave the system. */
+	UPROPERTY() TArray<FJumpPoint> JumpPoints;
 
 	/** Planets, moons and asteroids. Empty: the backdrop planet above is used as an obstacle only. */
 	UPROPERTY() TArray<FCelestialBody> Bodies;
 	UPROPERTY() EBattleBoundsMode BoundsMode = EBattleBoundsMode::LegacyCylinder;
-	/** PlanetShell: lowest and highest altitude above the primary body's surface. */
+	/** PlanetShell: lowest altitude above any body, and how far past the outermost body ships may go. */
 	UPROPERTY() float OrbitMinAltitude = 300.f;
 	UPROPERTY() float OrbitMaxAltitude = 4000.f;
 
@@ -1076,6 +1093,15 @@ struct SUIDATA_API FBattleMapDefinition : public FSuiDefinition
 	const FBattleSide* FindSide(FName Faction) const
 	{
 		return Sides.FindByPredicate([Faction](const FBattleSide& S) { return S.FactionId == Faction; });
+	}
+
+	/** Index of a side's home jump point: the one it names, else the first. INDEX_NONE without jump points. */
+	int32 HomeJumpPointIndex(FName Faction) const
+	{
+		if (JumpPoints.Num() == 0) return INDEX_NONE;
+		const FBattleSide* Side = FindSide(Faction);
+		const int32 Named = Side ? JumpPoints.IndexOfByPredicate([Side](const FJumpPoint& Point) { return Point.Id == Side->HomeJumpPoint; }) : INDEX_NONE;
+		return Named != INDEX_NONE ? Named : 0;
 	}
 
 	/** Builds ResolvedBodies from Bodies or the legacy planet fields. */

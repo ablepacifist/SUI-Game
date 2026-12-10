@@ -258,7 +258,13 @@ void USuiEffectsComponent::HandleHardpointDestroyed(const FHardpointDestroyedEve
 
 void USuiEffectsComponent::HandleHyperspace(const FHyperspaceArrivalEvent& E)
 {
-	if (!E.bCompleted) return; // the streak is drawn every frame while in hyperspace
+	// The streak is drawn every frame while in hyperspace. The flash marks where the ship joins or leaves normal space.
+	if (E.bLeaving)
+	{
+		if (!E.bCompleted) Play(TEXT("hyperspace.arrival"), E.From, ShipLength(SimWorld->FindUnit(E.EntityId)), FVector::ZeroVector, /*bWithSound*/ true);
+		return;
+	}
+	if (!E.bCompleted) return;
 	Play(TEXT("hyperspace.arrival"), E.To, ShipLength(SimWorld->FindUnit(E.EntityId)), FVector::ZeroVector, /*bWithSound*/ true);
 }
 

@@ -227,8 +227,8 @@ bool FSuiSandboxOnTheBattleMapTest::RunTest(const FString& Parameters)
 			TestTrue(Name + TEXT(": the battle is running"), H.World.Match.IsRunning());
 			TestFalse(Name + TEXT(": but nobody can win a sandbox"), H.World.Match.CanEnd());
 			TestEqual(Name + TEXT(": both sides are in it"), H.World.Match.GetFactions().Num(), 2);
-			const FBattleSide* Mine = H.World.Reinforcements.GetSide(Rep);
-			TestTrue(Name + TEXT(": your drop zones are there to call reinforcements into"), Mine != nullptr && Mine->DropZones.Num() > 0);
+			TestTrue(Name + TEXT(": your side is in the battle"), H.World.Reinforcements.GetSide(Rep) != nullptr);
+			TestTrue(Name + TEXT(": the jump points are there to call reinforcements into"), H.World.Reinforcements.NumJumpPoints() > 1);
 		}
 	}
 	return true;

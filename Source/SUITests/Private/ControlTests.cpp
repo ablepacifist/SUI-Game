@@ -263,10 +263,15 @@ bool FSuiCameraMoveClickTest::RunTest(const FString& Parameters)
 	TestNearlyEqual(TEXT("On the shell."), FVector::Distance(P2, Body.Position), 4500.0, 1.0);
 	TestTrue(TEXT("Straight above where the click hit the ground."), AngleDegrees(P2, Ground) < 0.5);
 
-	// Just above the fleet, looking almost level: the ray misses the shell, so it lands on the tangent plane.
+	// Just above the fleet, looking a little down: the ray misses the shell, so it lands on the tangent plane.
 	FVector P3;
-	TestTrue(TEXT("Picked on the tangent plane."), Orders.PickOnReference(U(0, 0, 4600), U(1, 0, -0.01).GetSafeNormal(), P3));
+	TestTrue(TEXT("Picked on the tangent plane."), Orders.PickOnReference(U(0, 0, 4600), U(1, 0, -0.18).GetSafeNormal(), P3));
 	TestNearlyEqual(TEXT("On the tangent plane at the selection (Unity z)."), P3.X, 4500.0, 1.0);
+
+	// Looking almost level, the plane is met far outside the battle, so the point is pulled back inside it.
+	FVector P4;
+	TestTrue(TEXT("Picked far out."), Orders.PickOnReference(U(0, 0, 4600), U(1, 0, -0.01).GetSafeNormal(), P4));
+	TestTrue(TEXT("Kept inside the battle space."), FVector::Distance(P4, Body.Position) <= World.BattleSpace.OuterRadius() + 1.0);
 	return true;
 }
 

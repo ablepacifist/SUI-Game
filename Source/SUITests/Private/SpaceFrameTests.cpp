@@ -142,8 +142,8 @@ bool FSuiBattleSpaceShellTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("too low: pushed away from the planet"), FVector::DotProduct(Space.InwardPull(Low), Low.GetSafeNormal()) > 0.0);
 	TestTrue(TEXT("too high: pulled back down"), FVector::DotProduct(Space.InwardPull(High), High.GetSafeNormal()) < 0.0);
 	TestEqual(TEXT("inside the band: no pull"), Space.InwardPull(Middle), FVector::ZeroVector);
-	TestEqual(TEXT("clamped up to the floor"), Space.ClampToShell(U(0, 0, 100)).Size(), 3300.0, 0.01);
-	TestEqual(TEXT("clamped down to the ceiling"), Space.ClampToShell(U(0, 0, 9000)).Size(), 7000.0, 0.01);
+	TestEqual(TEXT("clamped up to the floor"), Space.ClampInside(U(0, 0, 100)).Size(), 3300.0, 0.01);
+	TestEqual(TEXT("clamped down to the ceiling"), Space.ClampInside(U(0, 0, 9000)).Size(), 7000.0, 0.01);
 	return true;
 }
 

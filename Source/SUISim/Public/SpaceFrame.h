@@ -21,8 +21,11 @@ public:
 	/** A body defines the local up, round maps. False on flat maps. */
 	bool HasFrameBody() const { return PrimaryIndex >= 0; }
 	const TArray<FCelestialBody>& GetBodies() const { return Bodies; }
-	/** The body that defines up, only valid when HasFrameBody. */
+	/** The first body that defines up, the one the battle starts round. Only valid when HasFrameBody. */
 	const FCelestialBody& GetPrimary() const { return Bodies[PrimaryIndex]; }
+	/** The planet or moon closest to P by surface distance, the one P's surface directions are measured on. INDEX_NONE
+	 *  on flat maps. */
+	int32 FrameBodyAt(const FVector& P) const;
 
 	// Orbits: bodies on rails
 
@@ -30,8 +33,6 @@ public:
 	void SetupOrbits(TFunctionRef<double(const FCelestialBody&)> SurfaceGravityOf, double GlobalTimeScale);
 	/** Advance every orbiting body one deterministic step along its rail. */
 	void StepBodies(double DeltaTime);
-	/** The primary body's orbital velocity. Ships spawned near it ride along. */
-	FVector PrimaryOrbitVelocity() const { return HasFrameBody() ? Bodies[PrimaryIndex].OrbitVelocity : FVector::ZeroVector; }
 	/** The primary, frame, body's current centre, or origin if none. */
 	FVector PrimaryCenter() const { return HasFrameBody() ? Bodies[PrimaryIndex].Position : FVector::ZeroVector; }
 	/** Nearest body to P by surface distance. Returns its index, -1 if none, and sets OutAltitude. */
@@ -39,13 +40,13 @@ public:
 
 	// Local frame
 
-	/** Unit up at a point: straight away from the primary body, or +Z without one. */
+	/** Unit up at a point: away from the nearby planets, the closest counting most, or +Z without any. */
 	FVector LocalUp(const FVector& P) const;
-	/** Height above the primary body's surface, or Z without one. */
+	/** Height above the nearest planet's surface, or Z without one. */
 	double Altitude(const FVector& P) const;
 	/** A rotation whose up is the local up and whose forward is ForwardHint flattened onto the tangent plane. */
 	FQuat TangentFrame(const FVector& P, const FVector& ForwardHint) const;
-	/** The direction to head from From toward To along the surface, great circle, flattened onto the tangent plane. */
+	/** The direction to head from From toward To along the surface of From's planet, flattened onto the tangent plane. */
 	FVector TangentToward(const FVector& From, const FVector& To) const;
 	/** Moves a point the given distance along the surface in a tangent direction, keeping its altitude. */
 	FVector MoveAlong(const FVector& From, const FVector& TangentDirection, double Metres) const;
@@ -80,8 +81,9 @@ private:
 	int32 PrimaryIndex = -1;
 };
 
-/** The battle's limits: a planet nothing may enter, and soft bounds. Flat maps use a radius and a height limit, round
- *  maps an altitude band around the planet. Unconfigured - sandboxes, tests: no planet and no bounds. */
+/** The battle's limits: bodies nothing may enter, and soft bounds. Flat maps use a radius and a height limit. Round maps
+ *  keep ships a little above every body and within a margin past the outermost one, so fleets can fly from planet to
+ *  planet. Unconfigured - sandboxes, tests: no planet and no bounds. */
 class SUISIM_API FBattleSpace
 {
 public:
@@ -90,19 +92,25 @@ public:
 	void Reset();
 	/** Flat-map bounds. The planet becomes an obstacle, shots and sight lines stop at it, that does not define up. */
 	void Configure(const FVector& PlanetCenter, double PlanetRadius, double MapRadius, double MaxAltitude);
-	/** Round-map bounds: ships keep between MinAltitude and MaxAltitude above the planet. */
+	/** Round-map bounds: ships keep at least MinAltitude above every body, and no further out than MaxAltitude past the
+	 *  first planet or the outermost reach of any other body. */
 	void ConfigureShell(const FVector& PlanetCenter, double PlanetRadius, double MinAltitude, double MaxAltitude);
+	/** Copies the bounds, not the space frame. */
+	void CopySettingsFrom(const FBattleSpace& Other);
 
 	/** Direction back toward the battlespace when near or past its edge, scaled 0..1 by how far out. */
 	FVector InwardPull(const FVector& Position) const;
-	/** Moves a point into the battlespace: into the altitude band, round maps, out of the planet, flat maps. */
-	FVector ClampToShell(const FVector& P) const;
+	/** Moves a point into the battlespace: above every body and inside the outer edge on round maps, out of the planet on
+	 *  flat maps. */
+	FVector ClampInside(const FVector& P) const;
+	/** Round maps: how far from the first planet's centre ships may go, reaching past every body and its orbit. */
+	double OuterRadius() const;
 
 	bool bHasPlanet = false;
 	FVector PlanetCenter = FVector::ZeroVector;
 	double PlanetRadius = 0.0;
 	bool bHasBounds = false;
-	/** Flat map: horizontal radius. Shell: outer radius from the planet centre, radar and camera ranges. */
+	/** Flat map: horizontal radius. Round map: the first planet's radius plus MaxAltitude, the radar and camera range. */
 	double MapRadius = 0.0;
 	double MaxAltitude = 0.0;
 	bool bIsShell = false;

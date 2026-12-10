@@ -12,16 +12,9 @@ FSimPathPredictor::~FSimPathPredictor() = default;
 FSimUnit* FSimPathPredictor::Ghost(const FSimWorld& Source, const FSimUnit& Unit)
 {
 	if (!Unit.Definition) return nullptr;
-	// The same planet and bounds as the battle - cheap to copy. Maps rarely change mid-battle.
-	if (Scratch->SpaceFrame.GetBodies().Num() != Source.SpaceFrame.GetBodies().Num()) Scratch->SpaceFrame.Configure(Source.SpaceFrame.GetBodies());
-	Scratch->BattleSpace.bHasPlanet = Source.BattleSpace.bHasPlanet;
-	Scratch->BattleSpace.PlanetCenter = Source.BattleSpace.PlanetCenter;
-	Scratch->BattleSpace.PlanetRadius = Source.BattleSpace.PlanetRadius;
-	Scratch->BattleSpace.bHasBounds = Source.BattleSpace.bHasBounds;
-	Scratch->BattleSpace.MapRadius = Source.BattleSpace.MapRadius;
-	Scratch->BattleSpace.MaxAltitude = Source.BattleSpace.MaxAltitude;
-	Scratch->BattleSpace.bIsShell = Source.BattleSpace.bIsShell;
-	Scratch->BattleSpace.ShellMinAltitude = Source.BattleSpace.ShellMinAltitude;
+	// The same bodies, where they are now, and the same bounds as the battle. Cheap to copy.
+	Scratch->SpaceFrame.Configure(Source.SpaceFrame.GetBodies());
+	Scratch->BattleSpace.CopySettingsFrom(Source.BattleSpace);
 
 	// One stand-in per ship type, reused.
 	FSimUnit*& G = Ghosts.FindOrAdd(Unit.Definition);

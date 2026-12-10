@@ -68,7 +68,8 @@ bool FSuiMatchBeginTest::RunTest(const FString& Parameters)
 	// Round map: each fleet starts upright on its side of the planet, facing the enemy along the surface.
 	TestTrue(TEXT("the planet defines up"), World.SpaceFrame.HasFrameBody());
 	TestTrue(TEXT("shell bounds"), World.BattleSpace.bIsShell);
-	const FVector RepZone = BattleMap.FindSide(Rep)->DropZones[0].Center, SepZone = BattleMap.FindSide(Sep)->DropZones[0].Center;
+	const FVector RepZone = World.Reinforcements.JumpPointCenter(World.Reinforcements.HomeJumpPoint(Rep));
+	const FVector SepZone = World.Reinforcements.JumpPointCenter(World.Reinforcements.HomeJumpPoint(Sep));
 	TestTrue(TEXT("the planet lies between the fleets"), World.SpaceFrame.IsOccluded(RepZone, SepZone));
 	for (const FSimUnit* Unit : World.GetUnits())
 	{
@@ -124,7 +125,11 @@ bool FSuiFleetLossTest::RunTest(const FString& Parameters)
 		FBattleSide& Side = Map.Sides.AddDefaulted_GetRef();
 		Side.FactionId = Factions[i];
 		Side.RosterDefinition = &Rosters[i];
-		Side.DropZones.Add({ U(0, 0, Xs[i]), 1000.f });
+		FJumpPoint& Point = Map.JumpPoints.AddDefaulted_GetRef();
+		Point.Id = FName(*FString::Printf(TEXT("jump.%d"), i));
+		Point.Center = U(0, 0, Xs[i]);
+		Point.Radius = 1000.f;
+		Side.HomeJumpPoint = Point.Id;
 		FStartingUnit Start;
 		Start.DefinitionId = Frigate.Id;
 		Start.Position = U(0, 0, Xs[i]);
@@ -220,7 +225,7 @@ bool FSuiAiCommanderTest::RunTest(const FString& Parameters)
 	const FBattleMapDefinition& BattleMap = Map(*Parameters);
 	World.Match.Begin(BattleMap);
 	FFleetAiCommander& AiCmd = *World.AddAiCommander(Sep, Ai(TEXT("ai.hard")));
-	const FDropZone& Zone = BattleMap.FindSide(Sep)->DropZones[0];
+	const int32 Home = World.Reinforcements.HomeJumpPoint(Sep);
 	TSet<FSimEntityId> Seen;
 	bool bAllInZone = true;
 	int32 WorstPop = 0;
@@ -233,12 +238,12 @@ bool FSuiAiCommanderTest::RunTest(const FString& Parameters)
 			if (Unit->FactionId != Sep || Unit->ArrivalPhase != EArrivalPhase::Vulnerable) continue;
 			bool bAlreadySeen = false;
 			Seen.Add(Unit->Id, &bAlreadySeen);
-			if (!bAlreadySeen && Unit->Squadron == nullptr && !Zone.Contains(Unit->Position)) bAllInZone = false;
+			if (!bAlreadySeen && Unit->Squadron == nullptr && World.Reinforcements.JumpPointAt(Unit->Position) != Home) bAllInZone = false;
 		}
 	}
 	TestTrue(TEXT("calls in reinforcements"), AiCmd.ReinforcementsCalled > 0);
 	TestTrue(TEXT("they arrive"), Seen.Num() > 0);
-	TestTrue(TEXT("every drop lands in its own zone"), bAllInZone);
+	TestTrue(TEXT("every drop lands in its home jump point"), bAllInZone);
 	TestTrue(TEXT("never above the cap"), WorstPop <= World.Reinforcements.PopulationCap(Sep));
 	TestTrue(TEXT("attacks once strong enough"), AiCmd.GetMode() == EAiFleetMode::Attacking);
 	TestTrue(TEXT("moves ships through commands"), AiCmd.MoveOrdersIssued > 0);

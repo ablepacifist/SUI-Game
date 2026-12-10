@@ -72,6 +72,8 @@ public:
 	void ApplySurfaceFriction(const FVector& OutwardUnit, double MaxDeltaSpeed);
 
 private:
+	/** Raises top speed and acceleration out of the gravity wells, see FSimWorld::CruiseMultiplierAt. */
+	void ApplyCruise(float& MaxSpeed, float& Acceleration) const;
 	void StepCapital(const FShipDefinition& Definition, float DeltaTime);
 	void StepFighter(const FShipDefinition& Definition, float DeltaTime);
 	/** Engines push the forward speed toward TargetSpeed. Sideways drift from collisions bleeds off at

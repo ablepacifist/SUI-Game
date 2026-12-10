@@ -87,17 +87,43 @@ int32 FSpaceFrame::NearestBody(const FVector& P, double& OutAltitude) const
 	return Best;
 }
 
+int32 FSpaceFrame::FrameBodyAt(const FVector& P) const
+{
+	int32 Best = INDEX_NONE;
+	double BestAltitude = TNumericLimits<double>::Max();
+	for (int32 i = 0; i < Bodies.Num(); ++i)
+	{
+		if (!Bodies[i].bDefinesLocalFrame) continue;
+		const double Altitude = FVector::Distance(P, Bodies[i].Position) - Bodies[i].Radius;
+		if (Altitude < BestAltitude) { BestAltitude = Altitude; Best = i; }
+	}
+	return Best;
+}
+
 FVector FSpaceFrame::LocalUp(const FVector& P) const
 {
 	if (!HasFrameBody()) return FVector::UpVector;
-	const FVector D = P - Bodies[PrimaryIndex].Position;
-	return D.SizeSquared() > 1e-6 ? D.GetSafeNormal() : FVector::UpVector;
+	// Away from each planet, weighted by how close it is, so up turns smoothly from one body to the next on the way
+	// across. Near a body the others' share is tiny.
+	FVector Sum = FVector::ZeroVector;
+	for (const FCelestialBody& Body : Bodies)
+	{
+		if (!Body.bDefinesLocalFrame) continue;
+		const FVector Away = P - Body.Position;
+		const double Distance = Away.Size();
+		if (Distance < 1e-3) continue;
+		const double Altitude = FMath::Max(1.0, Distance - Body.Radius);
+		Sum += Away / Distance / (Altitude * Altitude);
+	}
+	// The weights are tiny, far below GetSafeNormal's tolerance, so divide by the length directly.
+	const double Length = Sum.Size();
+	return Length > 0.0 ? Sum / Length : FVector::UpVector;
 }
 
 double FSpaceFrame::Altitude(const FVector& P) const
 {
 	if (!HasFrameBody()) return P.Z;
-	const FCelestialBody& Body = Bodies[PrimaryIndex];
+	const FCelestialBody& Body = Bodies[FrameBodyAt(P)];
 	return FVector::Distance(P, Body.Position) - Body.Radius;
 }
 
@@ -110,13 +136,13 @@ FQuat FSpaceFrame::TangentFrame(const FVector& P, const FVector& ForwardHint) co
 FVector FSpaceFrame::TangentToward(const FVector& From, const FVector& To) const
 {
 	if (!HasFrameBody()) return SphereMath::ProjectOnPlaneSafe(To - From, FVector::UpVector);
-	return SphereMath::GreatCircleTangent(From, To, Bodies[PrimaryIndex].Position);
+	return SphereMath::GreatCircleTangent(From, To, Bodies[FrameBodyAt(From)].Position);
 }
 
 FVector FSpaceFrame::MoveAlong(const FVector& From, const FVector& TangentDirection, double Metres) const
 {
 	if (!HasFrameBody()) return From + SphereMath::ProjectOnPlaneSafe(TangentDirection, FVector::UpVector) * Metres;
-	const FVector C = Bodies[PrimaryIndex].Position;
+	const FVector C = Bodies[FrameBodyAt(From)].Position;
 	const FVector Radial = From - C;
 	const double R = Radial.Size();
 	if (R < 1e-3) return From;
@@ -299,21 +325,63 @@ void FBattleSpace::ConfigureShell(const FVector& InPlanetCenter, double InPlanet
 	MapRadius = InPlanetRadius + MaxAltitude;
 }
 
+void FBattleSpace::CopySettingsFrom(const FBattleSpace& Other)
+{
+	bHasPlanet = Other.bHasPlanet;
+	PlanetCenter = Other.PlanetCenter;
+	PlanetRadius = Other.PlanetRadius;
+	bHasBounds = Other.bHasBounds;
+	MapRadius = Other.MapRadius;
+	MaxAltitude = Other.MaxAltitude;
+	bIsShell = Other.bIsShell;
+	ShellMinAltitude = Other.ShellMinAltitude;
+}
+
+double FBattleSpace::OuterRadius() const
+{
+	double Outer = PlanetRadius + MaxAltitude;
+	for (const FCelestialBody& Body : SpaceFrame.GetBodies())
+	{
+		// An orbiting body sweeps its whole orbit, so take the far side of it.
+		const double Reach = Body.bOrbiting
+			? FVector::Distance(Body.OrbitCenterPosition, PlanetCenter) + Body.OrbitRadius
+			: FVector::Distance(Body.Position, PlanetCenter);
+		Outer = FMath::Max(Outer, Reach + Body.Radius + MaxAltitude);
+	}
+	return Outer;
+}
+
 FVector FBattleSpace::InwardPull(const FVector& Position) const
 {
 	if (!bHasBounds) return FVector::ZeroVector;
 
 	if (bIsShell)
 	{
+		// Away from any body the ship is too low over.
+		const double Floor = FMath::Max(1.0, ShellMinAltitude);
+		FVector Pull = FVector::ZeroVector;
+		auto PushOff = [&Pull, &Position, Floor](const FVector& Centre, double Radius)
+		{
+			const FVector Radial = Position - Centre;
+			const double Distance = Radial.Size();
+			const double Inner = Radius + Floor;
+			if (Distance >= Inner) return;
+			const FVector Up = Distance > 1e-3 ? Radial / Distance : FVector::UpVector;
+			Pull += Up * FMath::Clamp((Inner - Distance) / Floor, 0.0, 1.0);
+		};
+		PushOff(PlanetCenter, PlanetRadius);
+		for (const FCelestialBody& Body : SpaceFrame.GetBodies())
+		{
+			if (!Body.Position.Equals(PlanetCenter, 1e-3)) PushOff(Body.Position, Body.Radius);
+		}
+		if (!Pull.IsZero()) return Pull.GetClampedToMaxSize(1.0);
+
+		// Back in from the outer edge.
 		const FVector Radial = Position - PlanetCenter;
 		const double Distance = Radial.Size();
-		if (Distance < 1e-3) return FVector::UpVector;
-		const FVector Up = Radial / Distance;
-		const double Inner = PlanetRadius + ShellMinAltitude;
-		const double Outer = PlanetRadius + MaxAltitude;
+		const double Outer = OuterRadius();
 		const double SoftOuter = Outer - (MaxAltitude - ShellMinAltitude) * 0.1;
-		if (Distance > SoftOuter) return -Up * FMath::Clamp((Distance - SoftOuter) / FMath::Max(1.0, Outer - SoftOuter), 0.0, 1.0);
-		if (Distance < Inner) return Up * FMath::Clamp((Inner - Distance) / FMath::Max(1.0, ShellMinAltitude), 0.0, 1.0);
+		if (Distance > SoftOuter && Distance > 1e-3) return -Radial / Distance * FMath::Clamp((Distance - SoftOuter) / FMath::Max(1.0, Outer - SoftOuter), 0.0, 1.0);
 		return FVector::ZeroVector;
 	}
 
@@ -332,16 +400,26 @@ FVector FBattleSpace::InwardPull(const FVector& Position) const
 	return Pull;
 }
 
-FVector FBattleSpace::ClampToShell(const FVector& P) const
+FVector FBattleSpace::ClampInside(const FVector& P) const
 {
 	if (!bHasPlanet) return P;
-	const FVector Radial = P - PlanetCenter;
-	const double Distance = Radial.Size();
-	const FVector Up = Distance > 1e-3 ? Radial / Distance : FVector::UpVector;
+	auto LiftAbove = [](const FVector& Point, const FVector& Centre, double MinDistance)
+	{
+		const FVector Radial = Point - Centre;
+		const double Distance = Radial.Size();
+		if (Distance >= MinDistance) return Point;
+		return Centre + (Distance > 1e-3 ? Radial / Distance : FVector::UpVector) * MinDistance;
+	};
 	if (bIsShell)
 	{
-		return PlanetCenter + Up * FMath::Clamp(Distance, PlanetRadius + ShellMinAltitude, PlanetRadius + MaxAltitude);
+		FVector Result = LiftAbove(P, PlanetCenter, PlanetRadius + ShellMinAltitude);
+		for (const FCelestialBody& Body : SpaceFrame.GetBodies())
+		{
+			if (!Body.Position.Equals(PlanetCenter, 1e-3)) Result = LiftAbove(Result, Body.Position, Body.Radius + ShellMinAltitude);
+		}
+		const FVector Radial = Result - PlanetCenter;
+		const double Outer = OuterRadius();
+		return Radial.SizeSquared() > Outer * Outer ? PlanetCenter + Radial.GetSafeNormal() * Outer : Result;
 	}
-	const double MinD = PlanetRadius * 1.02;
-	return Distance < MinD ? PlanetCenter + Up * MinD : P;
+	return LiftAbove(P, PlanetCenter, PlanetRadius * 1.02);
 }

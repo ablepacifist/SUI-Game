@@ -32,16 +32,7 @@
 			"factionId": "faction.republic",
 			"roster": "roster.republic.default",
 			"populationCap": 20,
-			"dropZones": [
-				{
-					"center": {
-						"x": -3500,
-						"y": 0,
-						"z": 0
-					},
-					"radius": 1500
-				}
-			],
+			"homeJumpPoint": "jump.west",
 			"startingFleet": [
 				{
 					"definitionId": "ship.carrier.venator",
@@ -89,16 +80,7 @@
 			"factionId": "faction.separatist",
 			"roster": "roster.separatist.default",
 			"populationCap": 20,
-			"dropZones": [
-				{
-					"center": {
-						"x": 3500,
-						"y": 0,
-						"z": 0
-					},
-					"radius": 1500
-				}
-			],
+			"homeJumpPoint": "jump.east",
 			"startingFleet": [
 				{
 					"definitionId": "ship.carrier.venator",
@@ -141,6 +123,26 @@
 					"isFlagship": false
 				}
 			]
+		}
+	],
+	"jumpPoints": [
+		{
+			"id": "jump.west",
+			"center": {
+				"x": -3500,
+				"y": 0,
+				"z": 0
+			},
+			"radius": 1500
+		},
+		{
+			"id": "jump.east",
+			"center": {
+				"x": 3500,
+				"y": 0,
+				"z": 0
+			},
+			"radius": 1500
 		}
 	],
 	"victoryConditions": 3,

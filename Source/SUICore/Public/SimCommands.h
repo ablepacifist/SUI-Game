@@ -27,7 +27,8 @@ enum class ESimCommandType : uint8
 	Board = 18,
 	GroundDisembark = 19,
 	GroundEmbark = 20,
-	GroundSquadOrder = 21
+	GroundSquadOrder = 21,
+	JumpOut = 22
 };
 
 /** What a possessed craft's wingmen do. */
@@ -169,6 +170,14 @@ struct FReinforceCommand final : FSimCommand
 
 	FReinforceCommand(uint32 Tick, FSimEntityId Issuer, FName InShipId, FName InFactionId, const FVector& InPosition, const FQuat& InRotation)
 		: FSimCommand(Tick, Issuer), ShipDefinitionId(InShipId), FactionId(InFactionId), SpawnPosition(InPosition), SpawnRotation(InRotation) {}
+};
+
+/** The issuing ship flies to the nearest jump point and leaves the system, back to its side's reserve. */
+struct FJumpOutCommand final : FSimCommand
+{
+	SUI_COMMAND_TYPE(JumpOut)
+
+	FJumpOutCommand(uint32 Tick, FSimEntityId Issuer) : FSimCommand(Tick, Issuer) {}
 };
 
 struct FPossessCommand final : FSimCommand

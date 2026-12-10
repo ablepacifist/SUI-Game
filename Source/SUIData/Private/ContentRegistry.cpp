@@ -340,8 +340,19 @@ void FContentRegistry::Link(TArray<FString>* OutErrors)
 			for (FBattleSide& Side : Map.Sides)
 			{
 				Resolve(Side.Roster, Side.RosterDefinition, Id + TEXT(".sides.") + Side.FactionId.ToString() + TEXT(".roster"));
+				if (!Side.HomeJumpPoint.IsNone() && !Map.JumpPoints.ContainsByPredicate([&Side](const FJumpPoint& Point) { return Point.Id == Side.HomeJumpPoint; }))
+				{
+					LinkErrors.Add(FString::Printf(TEXT("[Missing Reference] %s.sides.%s.homeJumpPoint refers to '%s', which is not one of the map's jump points."), *Id, *Side.FactionId.ToString(), *Side.HomeJumpPoint.ToString()));
+				}
 			}
 			Map.ResolveBodies();
+			for (const FJumpPoint& Point : Map.JumpPoints)
+			{
+				if (!Point.BodyId.IsNone() && !Map.GetBodies().ContainsByPredicate([&Point](const FCelestialBody& Body) { return Body.Id == Point.BodyId; }))
+				{
+					LinkErrors.Add(FString::Printf(TEXT("[Missing Reference] %s.jumpPoints.%s.bodyId refers to '%s', which is not one of the map's bodies."), *Id, *Point.Id.ToString(), *Point.BodyId.ToString()));
+				}
+			}
 		}
 		else if (Struct == FVisualSetDefinition::StaticStruct())
 		{

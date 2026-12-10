@@ -77,6 +77,8 @@ public:
 	/** Breaks off and escorts the carrier, or holds position without one, until a new order. */
 	void OrderEscort();
 	void OrderReturnToHangar();
+	/** Passes the patrol point and anchor to Carry, which may move them. */
+	void CarryPoints(TFunctionRef<void(FVector&)> Carry) { Carry(PatrolPoint); Carry(LastAnchor); }
 
 	void SimStep(float DeltaTime);
 

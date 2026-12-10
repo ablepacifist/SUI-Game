@@ -82,7 +82,7 @@ public:
 	/** Units drawn with the brighter highlight outline - the selection, the locked target. */
 	void SetHighlightedUnits(const TArray<FSimEntityId>& Ids);
 
-	/** Drop zones - the player's green, the enemy's red - and the placement marker sphere, set by the player controller each
+	/** Jump points, one shared blue, and the placement marker sphere, set by the player controller each
 	 *  frame. */
 	void SetReinforcementOverlay(bool bShowZones, bool bHasMarker, const FVector& MarkerSimPoint, double MarkerRadiusMeters, bool bMarkerOk);
 

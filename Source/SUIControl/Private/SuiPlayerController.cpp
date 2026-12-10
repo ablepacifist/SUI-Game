@@ -129,7 +129,7 @@ void ASuiPlayerController::BeginBattle(FName InPlayerFaction, FName FrameFaction
 	if (Count > 0)
 	{
 		Centre /= Count;
-		const FVector Enemy = World.Reinforcements.EnemyZoneCentre(Framed, Centre + FVector::ForwardVector * 1000.0);
+		const FVector Enemy = World.Reinforcements.EnemyHomeCentre(Framed, Centre + FVector::ForwardVector * 1000.0);
 		Rig->SetViewToward(Centre, Enemy, 30.0, 1800.0);
 	}
 	else
@@ -195,7 +195,7 @@ void ASuiPlayerController::PlayerTick(float DeltaTime)
 	if (ASuiBattleView* V = View.Get())
 	{
 		V->SetHighlightedUnits(Selection->GetIds());
-		// Drop zone spheres and the placement marker, only when a human commands this side.
+		// Jump point spheres and the placement marker, only when a human commands this side.
 		const bool bHasMarker = Reinforcement->IsPlacing() && Reinforcement->HasMarker();
 		V->SetReinforcementOverlay(bPlayerCommands, bHasMarker, Reinforcement->GetMarkerPoint(), Reinforcement->GetMarkerRadius(), Reinforcement->IsMarkerOk());
 	}
@@ -449,6 +449,11 @@ void ASuiPlayerController::UpdateOrders()
 		Status = Next == EFireStance::FireAtWill ? TEXT("Fire at will.") : Next == EFireStance::ReturnFire ? TEXT("Return fire.") : TEXT("Hold fire.");
 		return;
 	}
+	if (KeyPressed(EKeys::J))
+	{
+		Status = Orders->IssueJumpOut(Units);
+		return;
+	}
 	if (KeyPressed(EKeys::L))
 	{
 		bool bHasHangar = false;
@@ -560,18 +565,23 @@ void ASuiPlayerController::UpdatePlacement()
 
 bool ASuiPlayerController::PickDropPoint(const FVector& Origin, const FVector& Direction, FVector& OutPoint) const
 {
-	const FSimWorld& World = Sim->GetSim();
-	const FBattleSide* Side = World.Reinforcements.GetSide(PlayerFaction);
-	if (!Side || Side->DropZones.Num() == 0) return false;
-	// Where the cursor meets the drop zone's tangent plane.
-	const FVector Center = Side->DropZones[0].Center;
-	const FVector Normal = World.SpaceFrame.LocalUp(Center);
-	const double Denom = FVector::DotProduct(Direction, Normal);
-	if (FMath::Abs(Denom) < 1e-9) return false;
-	const double T = FVector::DotProduct(Center - Origin, Normal) / Denom;
-	if (T < 0.0) return false;
-	OutPoint = Origin + Direction * T;
-	return true;
+	// The jump point the cursor passes closest to, measured in its own radii, then the point on the ray nearest its centre.
+	const FReinforcementSystem& Reinforcements = Sim->GetSim().Reinforcements;
+	double BestScore = TNumericLimits<double>::Max();
+	for (int32 i = 0; i < Reinforcements.NumJumpPoints(); ++i)
+	{
+		const FVector Center = Reinforcements.JumpPointCenter(i);
+		const double Along = FVector::DotProduct(Center - Origin, Direction);
+		if (Along <= 0.0) continue; // behind the camera
+		const FVector Nearest = Origin + Direction * Along;
+		const double Score = FVector::Distance(Nearest, Center) / FMath::Max(1.0, Reinforcements.JumpPointRadius(i));
+		if (Score < BestScore)
+		{
+			BestScore = Score;
+			OutPoint = Nearest;
+		}
+	}
+	return BestScore < TNumericLimits<double>::Max();
 }
 
 // --- Hotkeys ---

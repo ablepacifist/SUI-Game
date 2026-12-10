@@ -617,7 +617,7 @@ bool FSimSquadron::SteerReturn(FSimUnit& Craft, int32 Index, FControlIntent& Out
 			Throttle = FMath::Clamp(static_cast<float>(FVector::Distance(Craft.Position, Aim) / 400.0), 0.4f, 1.f);
 		}
 		// Never aim outside the battle space, a belly bay just above a planet points its line at the ground.
-		Aim = World.BattleSpace.ClampToShell(CraftSteering::LeadPoint(Craft.Position, Speed, Aim, Unit->GetVelocity()));
+		Aim = World.BattleSpace.ClampInside(CraftSteering::LeadPoint(Craft.Position, Speed, Aim, Unit->GetVelocity()));
 		OutIntent = CraftSteering::Toward(Craft, Aim, Throttle);
 		return true;
 	}

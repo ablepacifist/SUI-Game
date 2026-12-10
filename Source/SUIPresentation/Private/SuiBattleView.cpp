@@ -142,8 +142,8 @@ ASuiBattleView::ASuiBattleView()
 	Bubbles->SetCastShadow(false);
 	Bubbles->SetMobility(EComponentMobility::Movable);
 
-	// Drop zones and the placement marker as translucent spheres, colour in custom data 0..2.
-	Zones = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("DropZones"));
+	// Jump points and the placement marker as translucent spheres, colour in custom data 0..2.
+	Zones = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("JumpPoints"));
 	Zones->SetupAttachment(RootComponent);
 	Zones->NumCustomDataFloats = 3;
 	Zones->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -589,9 +589,8 @@ void ASuiBattleView::SetReinforcementOverlay(bool bInShowZones, bool bInHasMarke
 void ASuiBattleView::UpdateReinforcementOverlay()
 {
 	if (!Zones) return;
-	// Colours kept near LDR so the additive rim doesn't bloom: the player's green, the enemy's red.
-	const FLinearColor Friendly(0.25f, 0.9f, 0.4f);
-	const FLinearColor Enemy(0.95f, 0.3f, 0.22f);
+	// Colours kept near LDR so the additive rim doesn't bloom. Jump points belong to nobody, so they share one blue.
+	const FLinearColor JumpPointColor(0.3f, 0.6f, 1.f);
 
 	TArray<FTransform> Transforms;
 	TArray<float> Data; // 3 floats, RGB, per instance
@@ -605,15 +604,9 @@ void ASuiBattleView::UpdateReinforcementOverlay()
 	if (bShowZones && SimSubsystem)
 	{
 		const FSimWorld& Sim = SimSubsystem->GetSim();
-		if (Sim.Reinforcements.IsConfigured())
+		for (int32 i = 0; i < Sim.Reinforcements.NumJumpPoints(); ++i)
 		{
-			for (const FName& Faction : Sim.Match.GetFactions())
-			{
-				const FBattleSide* Side = Sim.Reinforcements.GetSide(Faction);
-				if (!Side) continue;
-				const FLinearColor Color = Faction == LocalFaction ? Friendly : Enemy;
-				for (const FDropZone& Zone : Side->DropZones) AddSphere(Zone.Center, Zone.Radius, Color);
-			}
+			AddSphere(Sim.Reinforcements.JumpPointCenter(i), Sim.Reinforcements.JumpPointRadius(i), JumpPointColor);
 		}
 	}
 	if (bHasZoneMarker)

@@ -111,7 +111,7 @@ void FSuiSandbox::ClearField()
 	World.ResetForScenario(/*bFlat*/ true); // frees every unit, so no FSimUnit* can be kept past here
 	if (Map)
 	{
-		// The battle itself without its starting fleets: both sides, drop zones, reinforcements, the bodies and the outpost.
+		// The battle itself without its starting fleets: both sides, jump points, reinforcements, the bodies and the outpost.
 		// Only nobody can win.
 		World.Match.Begin(*Map, /*bStartingFleets*/ false);
 		World.Match.KeepPlaying();

@@ -113,7 +113,7 @@ FFleetGroupSystem::FGroup* FFleetGroupSystem::Issue(const TArray<FSimUnit*>& Uni
 	for (FSimUnit* Member : Members) Remove(Member);
 	if (Members.Num() == 0) return nullptr;
 
-	const FVector Destination = World.BattleSpace.ClampToShell(InDestination);
+	const FVector Destination = World.BattleSpace.ClampInside(InDestination);
 	if (Members.Num() == 1)
 	{
 		Members[0]->Navigator.SetDestination(Destination, bQueued);
@@ -150,7 +150,7 @@ void FFleetGroupSystem::AssignAndFly(FGroup& Group, bool bQueued, const FFormati
 	TArray<FVector> Offsets;
 	FormationLayout::Offsets(Members.Num(), FormationLayout::Spacing(Members), Shape, Offsets);
 	TArray<FVector> Slots;
-	for (const FVector& O : Offsets) Slots.Add(World.BattleSpace.ClampToShell(Group.Destination + Group.ArrivalRotation.RotateVector(O)));
+	for (const FVector& O : Offsets) Slots.Add(World.BattleSpace.ClampInside(Group.Destination + Group.ArrivalRotation.RotateVector(O)));
 
 	TArray<FSimUnit*> Owners;
 	Owners.SetNumZeroed(Members.Num());

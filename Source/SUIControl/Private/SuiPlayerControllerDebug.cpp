@@ -42,6 +42,18 @@ namespace
 		{
 			ForEachController(World, [&](ASuiPlayerController& PC) { PC.DebugMoveTo(Arg(Args, 0, 0), Arg(Args, 1, 0), Arg(Args, 2, 1500)); });
 		}));
+	FAutoConsoleCommandWithWorldAndArgs MoveToBodyCommand(TEXT("sui.Order.MoveToBody"),
+		TEXT("Moves the selection to a point round any planet or moon: sui.Order.MoveToBody <body id> <latitude> <longitude> <altitude m>"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+		{
+			ForEachController(World, [&](ASuiPlayerController& PC) { PC.DebugMoveToBody(Args.Num() > 0 ? Args[0] : FString(), Arg(Args, 1, 0), Arg(Args, 2, 0), Arg(Args, 3, 1500)); });
+		}));
+	FAutoConsoleCommandWithWorldAndArgs JumpOutCommand(TEXT("sui.JumpOut"),
+		TEXT("The selected ships fly to the nearest jump point and leave the system (the J key)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+		{
+			ForEachController(World, [](ASuiPlayerController& PC) { PC.DebugJumpOut(); });
+		}));
 	FAutoConsoleCommandWithWorldAndArgs FlyCommand(TEXT("sui.Fly"),
 		TEXT("Takes the controls of one of your ships: sui.Fly fighter | frigate | carrier | any (sui.Fly off hands it back)"),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
@@ -209,6 +221,21 @@ void ASuiPlayerController::DebugMoveTo(double LatitudeDeg, double LongitudeDeg, 
 		: FVector(LatitudeDeg, LongitudeDeg, Altitude);
 	Orders->IssueMove(CommandableSelection(), Target, false);
 	Status = FString::Printf(TEXT("Move to %.0f, %.0f."), LatitudeDeg, LongitudeDeg);
+}
+
+void ASuiPlayerController::DebugMoveToBody(const FString& BodyId, double LatitudeDeg, double LongitudeDeg, double Altitude)
+{
+	if (!EnsureBattle()) return;
+	const FSimWorld& World = Sim->GetSim();
+	const FCelestialBody* Body = World.SpaceFrame.GetBodies().FindByPredicate([&BodyId](const FCelestialBody& Each) { return Each.Id == FName(*BodyId); });
+	if (Body == nullptr) { Status = FString::Printf(TEXT("No body called '%s' on this map."), *BodyId); return; }
+	Orders->IssueMove(CommandableSelection(), FSpaceFrame::SurfaceToWorld(*Body, LatitudeDeg, LongitudeDeg, Altitude), false);
+	Status = FString::Printf(TEXT("Move to %s at %.0f, %.0f."), *BodyId, LatitudeDeg, LongitudeDeg);
+}
+
+void ASuiPlayerController::DebugJumpOut()
+{
+	if (EnsureBattle()) Status = Orders->IssueJumpOut(CommandableSelection());
 }
 
 void ASuiPlayerController::DebugFollowSelection(double DistanceMeters)
@@ -508,9 +535,9 @@ void ASuiPlayerController::DebugReinforce(const FString& DefinitionId, double La
 	if (!EnsureBattle() || DefinitionId.IsEmpty()) { Status = TEXT("sui.Reinforce <definitionId> [latitude] [longitude]"); return; }
 	Reinforcement->SetPlayerFaction(PlayerFaction);
 	const FSimWorld& World = Sim->GetSim();
-	const FBattleSide* Side = World.Reinforcements.GetSide(PlayerFaction);
-	if (!Side || Side->DropZones.Num() == 0) { Status = TEXT("Your side has no drop zone on this map."); return; }
-	const FVector Center = Side->DropZones[0].Center;
+	const int32 Home = World.Reinforcements.HomeJumpPoint(PlayerFaction);
+	if (Home == INDEX_NONE) { Status = TEXT("This map has no jump points."); return; }
+	const FVector Center = World.Reinforcements.JumpPointCenter(Home);
 	FVector Target = Center;
 	if (LatitudeDeg != TNumericLimits<double>::Max() && World.SpaceFrame.HasFrameBody())
 	{

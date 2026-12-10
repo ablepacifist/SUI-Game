@@ -14,6 +14,7 @@
 	"maxSpeed": 50,
 	"acceleration": 16,
 	"turnRateDeg": 12,
+	"gravityWellRadius": 5000,
 	"rollRateDeg": 35,
 	"hardpointLayout": "layout.tr_interdictor",
 	"hangarCapacity": 3,

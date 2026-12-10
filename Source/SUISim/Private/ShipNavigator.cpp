@@ -53,6 +53,13 @@ void FShipNavigator::CopyOrderFrom(const FShipNavigator& Other)
 	BehindTurnSign = Other.BehindTurnSign;
 }
 
+void FShipNavigator::CarryPoints(TFunctionRef<void(FVector&)> Carry)
+{
+	if (bHasDestination) Carry(Destination);
+	for (FVector& Waypoint : WaypointQueue) Carry(Waypoint);
+	if (bHasPlan) Carry(PlanGoal);
+}
+
 void FShipNavigator::Stop()
 {
 	ClearDestination();
@@ -157,7 +164,9 @@ void FShipNavigator::SimStep(float DeltaTime)
 
 	// Throttle and braking.
 	const float Alignment = FMath::Max(0.f, static_cast<float>(FVector::DotProduct(Unit.Forward(), DesiredDirection)));
-	const float Acceleration = FMath::Max(1.f, Unit.Definition->Acceleration);
+	// Out of the gravity wells the ship is faster and brakes harder, see FShipMotor::ApplyCruise.
+	const float Cruise = static_cast<float>(Unit.World.CruiseMultiplierAt(Position));
+	const float Acceleration = FMath::Max(1.f, Unit.Definition->Acceleration * Cruise);
 	const float Speed = Unit.Motor.GetCurrentSpeed();
 	const float DecelDistance = FMath::Max(ArrivalDistance * 2.f, (Speed * Speed) / (2.f * Acceleration));
 	if (Distance < DecelDistance)

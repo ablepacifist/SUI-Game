@@ -11,7 +11,7 @@ struct FAiProfileDefinition;
 
 enum class EAiFleetMode : uint8
 {
-	/** Capital ships assemble at the rally point in front of the drop zone. */
+	/** Capital ships assemble at the rally point in front of their home jump point. */
 	Gathering,
 	/** The fleet attack-moves on the enemy and fights. */
 	Attacking

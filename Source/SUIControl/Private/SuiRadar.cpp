@@ -65,7 +65,7 @@ double FSuiRadar::AngleFromCamera(const FVector& World) const
 	return FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(FVector::DotProduct(N, D.GetSafeNormal()), -1.0, 1.0)));
 }
 
-double FSuiRadar::DropZoneRadiusPx(const FVector& ZoneCentre, double ZoneRadius) const
+double FSuiRadar::SphereRadiusPx(const FVector& ZoneCentre, double ZoneRadius) const
 {
 	if (bRound)
 	{

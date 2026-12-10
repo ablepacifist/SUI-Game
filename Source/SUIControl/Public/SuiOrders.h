@@ -9,8 +9,9 @@ class FSimUnit;
 
 /**
  * Turns the player's orders into commands for the next tick. Move orders land on a reference: on a flat map the
- * plane at the selection's height, on a round map the sphere at the selection's distance from the planet, so a click
- * anywhere keeps the fleet's height. While dragging, Shift raises or lowers the target.
+ * plane at the selection's height, on a round map a shell round every planet at the selection's height above its own
+ * planet, so a click on any planet or moon sends the fleet there at the height it flies now. While dragging, Shift
+ * raises or lowers the target.
  */
 class SUICONTROL_API FSuiOrderIssuer
 {
@@ -19,8 +20,9 @@ public:
 
 	// Move-order reference and drag
 	void SetReference(const FVector& SelectionCenter);
-	/** The point under a ray on the reference. A ray hitting the planet is lifted to the shell above that spot, and a ray
-	 *  into empty space falls back to the tangent plane. */
+	/** The point under a ray on the reference: the nearest planet shell the ray meets. A ray hitting a planet is lifted
+	 *  to the shell above that spot. A ray into empty space falls back to the plane through the selection, then to the
+	 *  selection's distance along the ray. */
 	bool PickOnReference(const FVector& Origin, const FVector& Direction, FVector& OutPoint) const;
 
 	void BeginMoveDrag(const FVector& PlanePoint) { DragPlanePoint = PlanePoint; AltitudeOffset = 0.0; bDragging = true; }
@@ -40,6 +42,8 @@ public:
 	void IssueMove(const TArray<FSimUnit*>& Units, const FVector& Destination, bool bQueued);
 	void IssueAttack(const TArray<FSimUnit*>& Units, FSimEntityId Target, FName HardpointSlotId, bool bQueued);
 	void IssueStop(const TArray<FSimUnit*>& Units);
+	/** J: the selected ships fly to the nearest jump point and leave the system. Returns the status line. */
+	FString IssueJumpOut(const TArray<FSimUnit*>& Units);
 	void IssueFireStance(const TArray<FSimUnit*>& Units, EFireStance Stance);
 	/** Ability N - Z, C, V - of the first selected ship. Self abilities fire at once on every selected ship that has it;
 	 *  targeted ones wait for a right-click. */
@@ -62,7 +66,7 @@ private:
 
 	FSimWorld& World;
 	bool bReferenceIsShell = false;
-	double ShellRadius = 0.0;
+	double ReferenceAltitude = 0.0;
 	FVector PlaneOrigin = FVector::ZeroVector;
 	FVector PlaneNormal = FVector::ZeroVector; // set by SetReference
 	bool bDragging = false;

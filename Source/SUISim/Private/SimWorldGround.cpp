@@ -344,10 +344,10 @@ double FSimWorld::SurfaceGravityOf(const FCelestialBody& Body) const
 	return FMath::Min(static_cast<double>(CombatRules.GravitySurfaceAccel) * Scale, static_cast<double>(CombatRules.GravityMaxSurfaceAccel));
 }
 
-double FSimWorld::GravityWellTopOf(const FCelestialBody& Body) const
+double FSimWorld::GravityPullTopOf(const FCelestialBody& Body) const
 {
-	if (Body.GravityWellAltitude > 0.f) return Body.GravityWellAltitude; // authored
-	return FMath::Max(1.0, static_cast<double>(Rules().GravityWellRadiusFraction) * Body.Radius);
+	if (Body.GravityPullAltitude > 0.f) return Body.GravityPullAltitude; // authored
+	return FMath::Max(1.0, static_cast<double>(Rules().GravityPullRadiusFraction) * Body.Radius);
 }
 
 FVector FSimWorld::GravityAt(const FVector& Position) const
@@ -360,13 +360,70 @@ FVector FSimWorld::GravityAt(const FVector& Position) const
 		const double Distance = ToCentre.Size();
 		if (Distance < 1e-3) continue; // no down at the exact centre
 		const double Radius = Body.Radius;
-		const double Top = GravityWellTopOf(Body);
+		const double Top = GravityPullTopOf(Body);
 		const double Altitude = Distance - Radius;
-		if (Altitude >= Top) continue; // above the well
-		// Full at the surface, inverse-square with distance, fading out toward the top of the well.
+		if (Altitude >= Top) continue; // above the pull
+		// Full at the surface, inverse-square with distance, fading out toward the top of the pull.
 		const double InverseSquare = Altitude > 0.0 ? FMath::Square(Radius / Distance) : 1.0;
 		const double Fade = FMath::Clamp((Top - Altitude) / Top, 0.0, 1.0);
 		Total += ToCentre / Distance * (SurfaceGravityOf(Body) * InverseSquare * Fade);
 	}
 	return Total;
+}
+
+// --- Gravity wells ---
+
+double FSimWorld::GravityWellRadiusOf(const FCelestialBody& Body) const
+{
+	if (Body.GravityWellRadius > 0.f) return FMath::Max(static_cast<double>(Body.GravityWellRadius), static_cast<double>(Body.Radius)); // authored
+	return static_cast<double>(Body.Radius) * FMath::Max(1.0, static_cast<double>(Rules().GravityWellRadii));
+}
+
+double FSimWorld::GravityWellDepthAt(const FVector& Position) const
+{
+	// 1 inside a well, easing to 0 over a ramp past its edge. The deepest well counts.
+	const double Ramp = FMath::Max(0.01, static_cast<double>(Rules().CruiseRampFraction));
+	auto DepthIn = [Ramp](double Distance, double WellRadius)
+	{
+		if (Distance <= WellRadius) return 1.0;
+		const double Past = (Distance - WellRadius) / (WellRadius * Ramp);
+		return Past >= 1.0 ? 0.0 : 1.0 - Past * Past * (3.0 - 2.0 * Past);
+	};
+	double Depth = 0.0;
+	for (const FCelestialBody& Body : SpaceFrame.GetBodies())
+	{
+		Depth = FMath::Max(Depth, DepthIn(FVector::Distance(Position, Body.Position), GravityWellRadiusOf(Body)));
+		if (Depth >= 1.0) return 1.0;
+	}
+	for (const FSimUnit* Ship : WellShips)
+	{
+		Depth = FMath::Max(Depth, DepthIn(FVector::Distance(Position, Ship->Position), Ship->Definition->GravityWellRadius));
+		if (Depth >= 1.0) return 1.0;
+	}
+	return Depth;
+}
+
+double FSimWorld::CruiseMultiplierAt(const FVector& Position) const
+{
+	// Only round maps, where planets set the up, have open space to cruise through. Flat maps keep their old speeds.
+	if (!SpaceFrame.HasFrameBody()) return 1.0;
+	const double Cruise = FMath::Max(1.0, static_cast<double>(Rules().CruiseSpeedMultiplier));
+	return FMath::Lerp(Cruise, 1.0, GravityWellDepthAt(Position));
+}
+
+int32 FSimWorld::GravityWellBodyAt(const FVector& Position) const
+{
+	int32 Best = INDEX_NONE;
+	double BestRadius = TNumericLimits<double>::Max();
+	const TArray<FCelestialBody>& Bodies = SpaceFrame.GetBodies();
+	for (int32 i = 0; i < Bodies.Num(); ++i)
+	{
+		const double WellRadius = GravityWellRadiusOf(Bodies[i]);
+		if (WellRadius < BestRadius && FVector::DistSquared(Position, Bodies[i].Position) <= WellRadius * WellRadius)
+		{
+			Best = i;
+			BestRadius = WellRadius;
+		}
+	}
+	return Best;
 }

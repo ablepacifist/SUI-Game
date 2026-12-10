@@ -40,6 +40,8 @@ public:
 
 	/** Copies another navigator's orders, path prediction. A followed leader becomes a fixed up: its current one. */
 	void CopyOrderFrom(const FShipNavigator& Other);
+	/** Passes every stored point - destination, queued waypoints, plan goal - to Carry, which may move it. */
+	void CarryPoints(TFunctionRef<void(FVector&)> Carry);
 
 	// Planned route: the planner fills the waypoint queue and stores the goal here so the current leg can be checked
 	// each tick. Cleared when the order is dropped.

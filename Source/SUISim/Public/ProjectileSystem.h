@@ -40,6 +40,8 @@ public:
 	void SimStepAll(float DeltaTime);
 
 	const TArray<FSimProjectile>& GetActive() const { return Active; }
+	/** Passes every shot's position to Carry, which may move it. */
+	void CarryPoints(TFunctionRef<void(FVector&)> Carry) { for (FSimProjectile& Shot : Active) Carry(Shot.Position); }
 	int32 Num() const { return Active.Num(); }
 
 	/** Sweeps a sphere from Start along Step against a unit's hull. Gives the distance along the step, 0 when starting

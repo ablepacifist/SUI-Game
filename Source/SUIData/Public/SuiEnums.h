@@ -96,7 +96,7 @@ enum class EStartingOrientation : uint8
 	LegacyYaw,
 	/** The given forward and up vectors. */
 	Explicit,
-	/** Face the enemy's drop zone along the surface, with up = away from the planet. */
+	/** Face the enemy's home jump point along the surface, with up = away from the planet. */
 	FaceEnemyTangent
 };
 

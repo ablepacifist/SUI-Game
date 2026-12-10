@@ -29,19 +29,19 @@ namespace
 	}
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSuiGravityWellTest, "SUI.Ground.GravityWellRampsInBelowOrbit", SUI_TEST_FLAGS)
-bool FSuiGravityWellTest::RunTest(const FString& Parameters)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSuiGravityPullTest, "SUI.Ground.GravityPullRampsInBelowOrbit", SUI_TEST_FLAGS)
+bool FSuiGravityPullTest::RunTest(const FString& Parameters)
 {
 	FSimWorld World(Content());
 	FCelestialBody Body;
 	MakePlanetWorld(World, Body);
 
-	// The well of a 3000 m body tops out 300 m up, a tenth of its radius, = the orbit floor: no gravity where fleets fight.
-	TestTrue(TEXT("the well tops out at the orbit floor"), FMath::IsNearlyEqual(World.GravityWellTopOf(Body), 300.0, 0.5));
+	// The pull of a 3000 m body tops out 300 m up, a tenth of its radius, = the orbit floor: no gravity where fleets fight.
+	TestTrue(TEXT("the pull tops out at the orbit floor"), FMath::IsNearlyEqual(World.GravityPullTopOf(Body), 300.0, 0.5));
 	TestTrue(TEXT("no gravity at orbit altitude"), World.GravityAt(AtAltitude(Body, 400)).IsNearlyZero());
 	TestTrue(TEXT("no gravity right at the orbit floor"), World.GravityAt(AtAltitude(Body, 300)).IsNearlyZero());
 
-	// Inside the well: pulls toward the planet centre, -X here, growing on the way down.
+	// Inside the pull: pulls toward the planet centre, -X here, growing on the way down.
 	const FVector G100 = World.GravityAt(AtAltitude(Body, 100));
 	const FVector G200 = World.GravityAt(AtAltitude(Body, 200));
 	TestTrue(TEXT("gravity points toward the planet centre"), FVector::DotProduct(G100.GetSafeNormal(), FVector(-1, 0, 0)) > 0.99);
@@ -67,21 +67,21 @@ bool FSuiGravityBySizeTest::RunTest(const FString& Parameters)
 	FCelestialBody Giant = SuiTest::Planet(600000.f);
 	FCelestialBody Authored = SuiTest::Planet(3000.f);
 	Authored.SurfaceGravity = 2.5f;
-	Authored.GravityWellAltitude = 900.f;
+	Authored.GravityPullAltitude = 900.f;
 
 	TestTrue(TEXT("half the size = half the pull"), FMath::IsNearlyEqual(World.SurfaceGravityOf(Small), World.SurfaceGravityOf(Medium) * 0.5, 0.01));
 	TestTrue(TEXT("twice the size = twice the pull"), FMath::IsNearlyEqual(World.SurfaceGravityOf(Big), World.SurfaceGravityOf(Medium) * 2.0, 0.01));
 	TestTrue(TEXT("a huge body is capped so it stays flyable"), World.SurfaceGravityOf(Giant) <= World.Rules().GravityMaxSurfaceAccel + 0.01);
-	TestTrue(TEXT("a bigger body's well reaches higher"), World.GravityWellTopOf(Big) > World.GravityWellTopOf(Medium));
+	TestTrue(TEXT("a bigger body's pull reaches higher"), World.GravityPullTopOf(Big) > World.GravityPullTopOf(Medium));
 	TestTrue(TEXT("a body can author its own gravity"), FMath::IsNearlyEqual(World.SurfaceGravityOf(Authored), 2.5, 0.001));
-	TestTrue(TEXT("a body can author its own well height"), FMath::IsNearlyEqual(World.GravityWellTopOf(Authored), 900.0, 0.001));
+	TestTrue(TEXT("a body can author its own pull height"), FMath::IsNearlyEqual(World.GravityPullTopOf(Authored), 900.0, 0.001));
 	return true;
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSuiGravityManyBodiesTest, "SUI.Ground.GravityFromManyBodiesAddsUp", SUI_TEST_FLAGS)
 bool FSuiGravityManyBodiesTest::RunTest(const FString& Parameters)
 {
-	// A planet and a close moon whose gravity wells overlap: a ship between them feels BOTH pulls at once.
+	// A planet and a close moon whose pulls overlap: a ship between them feels BOTH pulls at once.
 	const FCelestialBody Planet = SuiTest::Planet(3000.f);
 	FCelestialBody Moon = SuiTest::Planet(1000.f, FVector(4150, 0, 0));
 	Moon.bDefinesLocalFrame = false;
@@ -113,18 +113,18 @@ bool FSuiGravityManyBodiesTest::RunTest(const FString& Parameters)
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSuiMapWellsTest, "SUI.Ground.BattleMapsFightAboveTheGravityWell", SUI_TEST_FLAGS)
-bool FSuiMapWellsTest::RunTest(const FString& Parameters)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSuiMapPullTest, "SUI.Ground.BattleMapsFightAboveTheGravityPull", SUI_TEST_FLAGS)
+bool FSuiMapPullTest::RunTest(const FString& Parameters)
 {
-	// The orbital battle must stay gravity-free: on a round map the orbit floor sits at or above the planet's well top.
+	// The orbital battle must stay gravity-free: on a round map the orbit floor sits at or above the planet's pull top.
 	FSimWorld World(Content());
 	const FBattleMapDefinition* Map = Content().Find<FBattleMapDefinition>(TEXT("map.orbit.planet02"));
 	if (!TestNotNull(TEXT("planet02 loads"), Map)) return false;
 	TestTrue(TEXT("planet02 is a round map with a planet"), Map->BoundsMode == EBattleBoundsMode::PlanetShell && Map->GetBodies().Num() > 0);
 	if (Map->GetBodies().Num() > 0)
 	{
-		const double Top = World.GravityWellTopOf(Map->GetBodies()[0]);
-		TestTrue(FString::Printf(TEXT("orbit floor %.0f m is at/above the well top %.0f m"), Map->OrbitMinAltitude, Top), Map->OrbitMinAltitude >= Top - 0.5);
+		const double Top = World.GravityPullTopOf(Map->GetBodies()[0]);
+		TestTrue(FString::Printf(TEXT("orbit floor %.0f m is at/above the pull top %.0f m"), Map->OrbitMinAltitude, Top), Map->OrbitMinAltitude >= Top - 0.5);
 	}
 	return true;
 }
@@ -210,7 +210,7 @@ bool FSuiCrashHurtsTest::RunTest(const FString& Parameters)
 
 	FSimUnit& Craft = *World.SpawnUnit(Ship(TEXT("ship.transport.shuttle")), Rep, AtAltitude(Body, 250), FQuat::Identity);
 	Craft.SetFireStance(EFireStance::HoldFire);
-	Craft.SetPlayerControlled(true); // no input: it free-falls under gravity, starts inside the 300 m gravity well
+	Craft.SetPlayerControlled(true); // no input: it free-falls under gravity, starts inside the 300 m pull
 
 	const float HealthBefore = Craft.CurrentHull + Craft.CurrentShields;
 	float MinHealth = HealthBefore; // shields regenerate while it rests, so track the lowest point

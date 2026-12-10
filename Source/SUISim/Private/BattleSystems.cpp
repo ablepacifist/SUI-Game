@@ -22,15 +22,19 @@ const int32* FReinforcementSystem::FSideState::FindStock(FName Id) const
 
 void FReinforcementSystem::Reset()
 {
+	Map = nullptr;
 	Sides.Reset();
 	Arrivals.Reset();
 	Vulnerable.Reset();
+	JumpOuts.Reset();
+	Departures.Reset();
 }
 
-void FReinforcementSystem::Configure(const FBattleMapDefinition& Map)
+void FReinforcementSystem::Configure(const FBattleMapDefinition& InMap)
 {
 	Reset();
-	for (const FBattleSide& Side : Map.Sides)
+	Map = &InMap;
+	for (const FBattleSide& Side : InMap.Sides)
 	{
 		if (Side.FactionId.IsNone()) continue;
 		FSideState& State = Sides.AddDefaulted_GetRef();
@@ -91,18 +95,71 @@ FQuat FReinforcementSystem::StartingRotation(FName FactionId, const FStartingUni
 
 FQuat FReinforcementSystem::FacingEnemy(FName FactionId, const FVector& Position) const
 {
-	const FVector Toward = World.SpaceFrame.TangentToward(Position, EnemyZoneCentre(FactionId, Position));
+	const FVector Toward = World.SpaceFrame.TangentToward(Position, EnemyHomeCentre(FactionId, Position));
 	return SphereMath::SafeLookRotation(Toward, World.SpaceFrame.LocalUp(Position));
 }
 
-FVector FReinforcementSystem::EnemyZoneCentre(FName FactionId, const FVector& Fallback) const
+FVector FReinforcementSystem::EnemyHomeCentre(FName FactionId, const FVector& Fallback) const
 {
 	for (const FSideState& S : Sides)
 	{
 		if (S.Side->FactionId == FactionId) continue;
-		if (S.Side->DropZones.Num() > 0) return S.Side->DropZones[0].Center;
+		const int32 Home = HomeJumpPoint(S.Side->FactionId);
+		if (Home != INDEX_NONE) return JumpPointCenter(Home);
 	}
 	return Fallback;
+}
+
+// --- Jump points ---
+
+FVector FReinforcementSystem::JumpPointCenter(int32 Index) const
+{
+	if (Map == nullptr || !Map->JumpPoints.IsValidIndex(Index)) return FVector::ZeroVector;
+	const FJumpPoint& Point = Map->JumpPoints[Index];
+	if (!Point.BodyId.IsNone())
+	{
+		for (const FCelestialBody& Body : World.SpaceFrame.GetBodies())
+		{
+			if (Body.Id == Point.BodyId) return Body.Position + Point.Center;
+		}
+	}
+	return Point.Center;
+}
+
+double FReinforcementSystem::JumpPointRadius(int32 Index) const
+{
+	return Map && Map->JumpPoints.IsValidIndex(Index) ? Map->JumpPoints[Index].Radius : 0.0;
+}
+
+FName FReinforcementSystem::JumpPointId(int32 Index) const
+{
+	return Map && Map->JumpPoints.IsValidIndex(Index) ? Map->JumpPoints[Index].Id : NAME_None;
+}
+
+int32 FReinforcementSystem::HomeJumpPoint(FName FactionId) const
+{
+	return Map ? Map->HomeJumpPointIndex(FactionId) : INDEX_NONE;
+}
+
+int32 FReinforcementSystem::NearestJumpPoint(const FVector& Position) const
+{
+	int32 Best = INDEX_NONE;
+	double BestDistance = TNumericLimits<double>::Max();
+	for (int32 i = 0; i < NumJumpPoints(); ++i)
+	{
+		const double Distance = FVector::Distance(Position, JumpPointCenter(i)) - JumpPointRadius(i);
+		if (Distance < BestDistance) { BestDistance = Distance; Best = i; }
+	}
+	return Best;
+}
+
+int32 FReinforcementSystem::JumpPointAt(const FVector& Position) const
+{
+	for (int32 i = 0; i < NumJumpPoints(); ++i)
+	{
+		if (FVector::DistSquared(Position, JumpPointCenter(i)) <= FMath::Square(JumpPointRadius(i))) return i;
+	}
+	return INDEX_NONE;
 }
 
 int32 FReinforcementSystem::ReinforcementsCalled(FName FactionId) const
@@ -142,11 +199,7 @@ EReinforceResult FReinforcementSystem::CanReinforce(FName FactionId, FName Defin
 
 	if (StockRemaining(FactionId, DefinitionId) == 0) return EReinforceResult::OutOfStock;
 	if (PopulationUsed(FactionId) + OutPopulationCost > State->Side->PopulationCap) return EReinforceResult::PopulationCap;
-	for (const FDropZone& Zone : State->Side->DropZones)
-	{
-		if (Zone.Contains(Position)) return EReinforceResult::Accepted;
-	}
-	return EReinforceResult::OutsideDropZone;
+	return JumpPointAt(Position) != INDEX_NONE ? EReinforceResult::Accepted : EReinforceResult::OutsideJumpPoint;
 }
 
 EReinforceResult FReinforcementSystem::Reinforce(FName FactionId, FName DefinitionId, const FVector& Position, FQuat Rotation)
@@ -161,31 +214,11 @@ EReinforceResult FReinforcementSystem::Reinforce(FName FactionId, FName Definiti
 	if (Stock > 0) --Stock;
 	++State.Called;
 
-	const FCombatRulesDefinition& Rules = World.Rules();
-	FVector Forward = Rotation.GetForwardVector();
-	FVector Offset = -Forward * Rules.HyperspaceArrivalDistance;
-
-	// Never arrive through a planet: swing the start of the streak up in 15 degree steps until the line is clear.
-	const FSpaceFrame& Frame = World.SpaceFrame;
-	int32 Ignored;
-	if (Frame.HasBodies() && Frame.SegmentHitsBody(Position + Offset, Position, 50.0, Ignored))
-	{
-		const FVector Up = Frame.LocalUp(Position);
-		const FVector Back = -Forward;
-		FVector Axis = FVector::CrossProduct(Back, Up);
-		if (Axis.SizeSquared() < 1e-6) Axis = SphereMath::AnyPerpendicular(Up);
-		Axis.Normalize();
-		const double Total = SimMath::AngleDegrees(Back, Up);
-		FVector Start = Back;
-		for (int32 K = 1; K <= 12; ++K)
-		{
-			Start = SimMath::AngleAxis(FMath::Min(15.0 * K, Total), Axis).RotateVector(Back);
-			if (!Frame.SegmentHitsBody(Position + Start * Rules.HyperspaceArrivalDistance, Position, 50.0, Ignored)) break;
-		}
-		Forward = -Start;
-		Offset = Start * Rules.HyperspaceArrivalDistance;
-		Rotation = SphereMath::SafeLookRotation(Forward, Rotation.GetUpVector());
-	}
+	// Never arrive through a planet: the streak comes in along a clear lane.
+	const FVector Back = ClearLane(Position, -Rotation.GetForwardVector());
+	const FVector Forward = -Back;
+	const FVector Offset = Back * World.Rules().HyperspaceArrivalDistance;
+	if (!Forward.Equals(Rotation.GetForwardVector(), 1e-6)) Rotation = SphereMath::SafeLookRotation(Forward, Rotation.GetUpVector());
 
 	if (Entry.ShipDefinition)
 	{
@@ -240,8 +273,154 @@ void FReinforcementSystem::BeginArrival(FSimUnit& Unit, const FVector& From, con
 	World.Events.OnHyperspaceArrival.Broadcast({ Unit.Id, From, To, false, World.Clock.CurrentTick });
 }
 
+FVector FReinforcementSystem::ClearLane(const FVector& Position, const FVector& Direction) const
+{
+	const FSpaceFrame& Frame = World.SpaceFrame;
+	const double Length = World.Rules().HyperspaceArrivalDistance;
+	int32 Ignored;
+	if (!Frame.HasBodies() || !Frame.SegmentHitsBody(Position, Position + Direction * Length, 50.0, Ignored)) return Direction;
+	const FVector Up = Frame.LocalUp(Position);
+	FVector Axis = FVector::CrossProduct(Direction, Up);
+	if (Axis.SizeSquared() < 1e-6) Axis = SphereMath::AnyPerpendicular(Up);
+	Axis.Normalize();
+	const double Total = SimMath::AngleDegrees(Direction, Up);
+	FVector Lane = Direction;
+	for (int32 Step = 1; Step <= 12; ++Step)
+	{
+		Lane = SimMath::AngleAxis(FMath::Min(15.0 * Step, Total), Axis).RotateVector(Direction);
+		if (!Frame.SegmentHitsBody(Position, Position + Lane * Length, 50.0, Ignored)) break;
+	}
+	return Lane;
+}
+
+// --- Jumping out ---
+
+EJumpOutResult FReinforcementSystem::OrderJumpOut(FSimUnit& Ship)
+{
+	if (NumJumpPoints() == 0) return EJumpOutResult::NoJumpPoints;
+	if (!Ship.IsAlive() || Ship.Definition == nullptr || Ship.Squadron != nullptr || SuiSim::IsSmallCraft(Ship.Definition->ShipClass) || Ship.IsStructure())
+	{
+		return EJumpOutResult::NotAShip;
+	}
+	if (World.Match.FlagshipOf(Ship.FactionId) == &Ship) return EJumpOutResult::Flagship;
+	if (IsJumpingOut(Ship.Id)) return EJumpOutResult::Accepted;
+
+	const int32 Point = NearestJumpPoint(Ship.Position);
+	World.Groups.Remove(&Ship);
+	Ship.SetOrderedTarget(nullptr);
+	World.PlanAndSetDestination(Ship, JumpPointCenter(Point));
+	JumpOuts.Add({ &Ship, Ship.Id, Point });
+	return EJumpOutResult::Accepted;
+}
+
+void FReinforcementSystem::CancelJumpOut(FSimEntityId ShipId)
+{
+	JumpOuts.RemoveAll([ShipId](const FJumpOut& Order) { return Order.Id == ShipId; });
+}
+
+bool FReinforcementSystem::IsJumpingOut(FSimEntityId ShipId) const
+{
+	return JumpOuts.ContainsByPredicate([ShipId](const FJumpOut& Order) { return Order.Id == ShipId; })
+		|| Departures.ContainsByPredicate([ShipId](const FDeparture& Leaving) { return Leaving.Id == ShipId; });
+}
+
+int32 FReinforcementSystem::ShipsJumpedOut(FName FactionId) const
+{
+	const FSideState* S = FindSide(FactionId);
+	return S ? S->JumpedOut : 0;
+}
+
+void FReinforcementSystem::CarryPoints(TFunctionRef<void(FVector&)> Carry)
+{
+	for (FArrival& Arrival : Arrivals) { Carry(Arrival.From); Carry(Arrival.To); }
+	for (FDeparture& Leaving : Departures) { Carry(Leaving.From); Carry(Leaving.To); }
+}
+
+void FReinforcementSystem::BeginDeparture(FSimUnit& Ship)
+{
+	// The ship goes to lightspeed along its heading, or the nearest clear lane, out of reach of every gun.
+	const FVector Lane = ClearLane(Ship.Position, Ship.Forward());
+	FDeparture Leaving;
+	Leaving.Unit = &Ship;
+	Leaving.Id = Ship.Id;
+	Leaving.From = Ship.Position;
+	Leaving.To = Ship.Position + Lane * World.Rules().HyperspaceArrivalDistance;
+	Leaving.StartRotation = Ship.Rotation;
+	Leaving.LaneRotation = SphereMath::SafeLookRotation(Lane, Ship.Up());
+	Leaving.Duration = World.Rules().GetHyperspaceDepartureSeconds();
+	World.Groups.Remove(&Ship);
+	Ship.SetOrderedTarget(nullptr);
+	Ship.Navigator.Stop();
+	Ship.SetArrivalPhase(EArrivalPhase::InHyperspace);
+	Departures.Add(Leaving);
+	World.Events.OnHyperspaceArrival.Broadcast({ Ship.Id, Leaving.From, Leaving.To, false, World.Clock.CurrentTick, true });
+}
+
+void FReinforcementSystem::FinishDeparture(FSimUnit& Ship)
+{
+	// Back into the side's stock, so it can be called in again. A ship the roster doesn't list is still counted.
+	if (FSideState* State = const_cast<FSideState*>(FindSide(Ship.FactionId)))
+	{
+		const FName Id = Ship.Definition->Id;
+		if (int32* Stock = State->FindStock(Id)) { if (*Stock >= 0) ++*Stock; }
+		else State->Stock.Emplace(Id, 1);
+		++State->JumpedOut;
+	}
+	if (World.GetInterior(Ship.Id)) World.ExitInterior(Ship.Id);
+	TArray<FSimUnit*> Parked;
+	for (FSimUnit* Unit : World.GetUnits())
+	{
+		if (Unit != &Ship && Unit->DockShipId == Ship.Id) Parked.Add(Unit);
+	}
+	for (FSimUnit* Unit : Parked) World.DespawnUnit(*Unit);
+	World.DespawnUnit(Ship);
+}
+
+void FReinforcementSystem::StepJumpOuts(float DeltaTime)
+{
+	for (int32 i = JumpOuts.Num() - 1; i >= 0; --i)
+	{
+		const FJumpOut Order = JumpOuts[i];
+		// Dead, or a pilot took the helm: the order lapses.
+		if (!Order.Unit->IsAlive() || Order.Unit->Id != Order.Id || Order.Unit->bIsPlayerControlled)
+		{
+			JumpOuts.RemoveAt(i);
+			continue;
+		}
+		if (JumpPointAt(Order.Unit->Position) != INDEX_NONE)
+		{
+			JumpOuts.RemoveAt(i);
+			BeginDeparture(*Order.Unit);
+			continue;
+		}
+		if (!Order.Unit->Navigator.HasDestination()) World.PlanAndSetDestination(*Order.Unit, JumpPointCenter(Order.Point));
+	}
+	for (int32 i = Departures.Num() - 1; i >= 0; --i)
+	{
+		FDeparture& Leaving = Departures[i];
+		if (!Leaving.Unit->IsAlive() || Leaving.Unit->Id != Leaving.Id)
+		{
+			Departures.RemoveAt(i);
+			continue;
+		}
+		Leaving.Elapsed += DeltaTime;
+		const float T = FMath::Clamp(Leaving.Elapsed / Leaving.Duration, 0.f, 1.f);
+		// Lines up on the lane first, then pulls away faster and faster.
+		Leaving.Unit->Rotation = FQuat::Slerp(Leaving.StartRotation, Leaving.LaneRotation, FMath::Min(1.f, T / 0.3f)).GetNormalized();
+		Leaving.Unit->Position = FMath::Lerp(Leaving.From, Leaving.To, static_cast<double>(T * T * T));
+		if (T >= 1.f)
+		{
+			const FDeparture Done = Leaving;
+			Departures.RemoveAt(i);
+			World.Events.OnHyperspaceArrival.Broadcast({ Done.Id, Done.From, Done.To, true, World.Clock.CurrentTick, true });
+			FinishDeparture(*Done.Unit);
+		}
+	}
+}
+
 void FReinforcementSystem::SimStep(float DeltaTime)
 {
+	StepJumpOuts(DeltaTime);
 	for (int32 i = Arrivals.Num() - 1; i >= 0; --i)
 	{
 		FArrival& A = Arrivals[i];

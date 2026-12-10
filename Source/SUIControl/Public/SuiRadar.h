@@ -29,8 +29,8 @@ public:
 	FVector RadarToWorld(const FVector2D& Px, double RadiusFromCentre = 0.0) const;
 	/** Angle round the planet from the point under the camera, degrees: 0 straight below, 180 straight through. */
 	double AngleFromCamera(const FVector& World) const;
-	/** A drop zone's radius in radar pixels. */
-	double DropZoneRadiusPx(const FVector& ZoneCentre, double ZoneRadius) const;
+	/** A sphere's radius, such as a jump point's, in radar pixels. */
+	double SphereRadiusPx(const FVector& ZoneCentre, double ZoneRadius) const;
 
 private:
 	bool bRound = false;

@@ -26,20 +26,14 @@ uint32 FSuiOrderIssuer::NextTick() const
 
 void FSuiOrderIssuer::SetReference(const FVector& SelectionCenter)
 {
+	// The level plane through the selection. On a round map also its height above its own planet.
 	bReferenceIsShell = World.SpaceFrame.HasFrameBody();
+	PlaneOrigin = SelectionCenter;
+	PlaneNormal = World.SpaceFrame.LocalUp(SelectionCenter);
 	if (bReferenceIsShell)
 	{
-		const FCelestialBody& Body = World.SpaceFrame.GetPrimary();
-		const double MinR = Body.Radius + (World.BattleSpace.bIsShell ? World.BattleSpace.ShellMinAltitude : 0.0);
-		ShellRadius = FMath::Max(FVector::Distance(SelectionCenter, Body.Position), MinR);
-		PlaneOrigin = SelectionCenter;
-		PlaneNormal = World.SpaceFrame.LocalUp(SelectionCenter);
-	}
-	else
-	{
-		// Flat map: the level plane through the selection, the space frame's up is the map's up here.
-		PlaneOrigin = SelectionCenter;
-		PlaneNormal = World.SpaceFrame.LocalUp(SelectionCenter);
+		const double Floor = World.BattleSpace.bIsShell ? World.BattleSpace.ShellMinAltitude : 0.0;
+		ReferenceAltitude = FMath::Max(World.SpaceFrame.Altitude(SelectionCenter), Floor);
 	}
 }
 
@@ -53,28 +47,42 @@ bool FSuiOrderIssuer::PickOnReference(const FVector& Origin, const FVector& Dire
 		return true;
 	}
 
-	const FCelestialBody& Body = World.SpaceFrame.GetPrimary();
-	const FVector C = Body.Position;
-	double TShell = -1.0, Near, Far;
-	if (SphereMath::RayHitSphere(Origin, Direction, C, ShellRadius, Near, Far)) TShell = Near > 0.0 ? Near : Far > 0.0 ? Far : -1.0;
-	double Ground, GroundFar;
-	if (SphereMath::RayHitSphere(Origin, Direction, C, Body.Radius, Ground, GroundFar) && Ground > 0.0 && (TShell < 0.0 || Ground < TShell))
+	// Each planet has a shell at the reference height. The nearest place the ray comes in onto a shell, or hits a surface,
+	// wins. Only when there is none, the camera being inside a shell, does the far side of a shell count.
+	double BestT = TNumericLimits<double>::Max(), BestFarT = TNumericLimits<double>::Max();
+	FVector Best = FVector::ZeroVector, BestFar = FVector::ZeroVector;
+	for (const FCelestialBody& Body : World.SpaceFrame.GetBodies())
 	{
-		const FVector Surface = Origin + Direction * Ground;
-		OutPoint = C + (Surface - C).GetSafeNormal() * ShellRadius;
-		return true;
+		if (!Body.bDefinesLocalFrame) continue;
+		const FVector Centre = Body.Position;
+		const double ShellRadius = Body.Radius + ReferenceAltitude;
+		double Near = -1.0, Far = -1.0, Ground = -1.0, GroundFar = -1.0;
+		const bool bShell = SphereMath::RayHitSphere(Origin, Direction, Centre, ShellRadius, Near, Far);
+		const bool bGround = SphereMath::RayHitSphere(Origin, Direction, Centre, Body.Radius, Ground, GroundFar) && Ground > 0.0;
+		if (bGround && (!bShell || Near <= 0.0 || Ground < Near))
+		{
+			if (Ground < BestT)
+			{
+				BestT = Ground;
+				Best = Centre + (Origin + Direction * Ground - Centre).GetSafeNormal() * ShellRadius;
+			}
+		}
+		else if (bShell && Near > 0.0)
+		{
+			if (Near < BestT) { BestT = Near; Best = Origin + Direction * Near; }
+		}
+		else if (bShell && Far > 0.0 && Far < BestFarT)
+		{
+			BestFarT = Far;
+			BestFar = Origin + Direction * Far;
+		}
 	}
-	if (TShell > 0.0)
-	{
-		OutPoint = Origin + Direction * TShell;
-		return true;
-	}
-	if (RayPlane(Origin, Direction, PlaneOrigin, PlaneNormal, T))
-	{
-		OutPoint = Origin + Direction * T;
-		return true;
-	}
-	return false;
+	if (BestT < TNumericLimits<double>::Max()) OutPoint = Best;
+	else if (BestFarT < TNumericLimits<double>::Max()) OutPoint = BestFar;
+	else if (RayPlane(Origin, Direction, PlaneOrigin, PlaneNormal, T)) OutPoint = Origin + Direction * T;
+	else OutPoint = Origin + Direction * FVector::Distance(Origin, PlaneOrigin); // open space, as far out as the fleet
+	OutPoint = World.BattleSpace.ClampInside(OutPoint);
+	return true;
 }
 
 FVector FSuiOrderIssuer::GetDragTarget() const
@@ -114,6 +122,25 @@ void FSuiOrderIssuer::IssueMove(const TArray<FSimUnit*>& Units, const FVector& D
 		World.Commands.Enqueue(MakeShared<FFormationMoveCommand>(Tick, Group, Destination, bQueued));
 	}
 	UE_LOG(LogSuiOrders, Verbose, TEXT("Move to %s for %d units (%d as a formation, queued %d)."), *Destination.ToString(), Units.Num(), Group.Num(), bQueued);
+}
+
+FString FSuiOrderIssuer::IssueJumpOut(const TArray<FSimUnit*>& Units)
+{
+	if (World.Reinforcements.NumJumpPoints() == 0) return TEXT("This map has no jump points.");
+	const uint32 Tick = NextTick();
+	int32 Sent = 0;
+	bool bFlagship = false;
+	for (const FSimUnit* Unit : Units)
+	{
+		if (!Unit || !Unit->IsAlive() || !Unit->Definition || Unit->Squadron || SuiSim::IsSmallCraft(Unit->Definition->ShipClass)) continue;
+		if (World.Match.FlagshipOf(Unit->FactionId) == Unit) { bFlagship = true; continue; }
+		World.Commands.Enqueue(MakeShared<FJumpOutCommand>(Tick, Unit->Id));
+		++Sent;
+	}
+	if (Sent == 0) return bFlagship ? TEXT("The flagship can't leave the battle.") : TEXT("Only ships can jump out, not fighters or bombers.");
+	FString Status = FString::Printf(TEXT("Jumping out: %d ship%s heading for the nearest jump point."), Sent, Sent == 1 ? TEXT("") : TEXT("s"));
+	if (bFlagship) Status += TEXT(" The flagship stays.");
+	return Status;
 }
 
 void FSuiOrderIssuer::IssueAttack(const TArray<FSimUnit*>& Units, FSimEntityId Target, FName HardpointSlotId, bool bQueued)

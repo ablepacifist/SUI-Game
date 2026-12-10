@@ -237,12 +237,22 @@ public:
 	void PlanAndSetDestination(FSimUnit& Unit, const FVector& Goal);
 
 	/** Gravity at a world point: the sum of every body's pull toward its centre, falling off with distance and stopping
-	 *  at the top of each gravity well. Zero in deep space. */
+	 *  at the top of each body's pull. Zero in deep space. */
 	FVector GravityAt(const FVector& Position) const;
 	/** A body's surface gravity: authored, or from its size. */
 	double SurfaceGravityOf(const FCelestialBody& Body) const;
-	/** How high a body's gravity reaches: authored, or a fraction of its radius. */
-	double GravityWellTopOf(const FCelestialBody& Body) const;
+	/** How high a body's pull reaches: authored, or a fraction of its radius. */
+	double GravityPullTopOf(const FCelestialBody& Body) const;
+
+	// Gravity wells
+	/** Radius of a body's gravity well from its centre: authored, or a multiple of its radius. */
+	double GravityWellRadiusOf(const FCelestialBody& Body) const;
+	/** How deep a point sits in any gravity well, bodies' and ships': 1 inside one, falling to 0 a ramp past the edge. */
+	double GravityWellDepthAt(const FVector& Position) const;
+	/** Engine speed multiplier at a point: 1 inside a gravity well, up to the cruise multiplier far from every well. */
+	double CruiseMultiplierAt(const FVector& Position) const;
+	/** The body whose gravity well holds this point, the innermost if wells overlap. INDEX_NONE in open space. */
+	int32 GravityWellBodyAt(const FVector& Position) const;
 
 	// Called by units and systems
 	void OnUnitPossessionChanged(FSimUnit& Unit, bool bPossessed);
@@ -274,6 +284,10 @@ private:
 	/** Rechecks the current leg of a planned route and replans when it is blocked or the replan interval has passed. */
 	void RevalidatePlan(FSimUnit& Unit);
 	void StepLifecycle();
+	/** Moves everything inside an orbiting body's gravity well along with the body this tick: units, shots, orders. */
+	void CarryWithBodies(const TArray<FVector>& BodyMoves);
+	/** Ships that project a gravity well, gathered each tick. */
+	TArray<const FSimUnit*> WellShips;
 
 	/** A boarding craft on its way. A list rather than a map so the order stays deterministic. */
 	struct FBoardingRun { FSimEntityId CraftId; FSimEntityId TargetId; FName Faction; int32 PartySize = 1; bool bFinalApproach = false; };

@@ -130,6 +130,16 @@ void FShipMotor::IntegrateVelocity(float TargetSpeed, float Acceleration, float 
 	}
 }
 
+void FShipMotor::ApplyCruise(float& MaxSpeed, float& Acceleration) const
+{
+	// Away from the gravity wells the engines open up. Coming back in, the ship sheds the extra speed just as quickly.
+	if (Unit.IsDockingOrDocked()) return;
+	const float Cruise = static_cast<float>(Unit.World.CruiseMultiplierAt(Unit.Position));
+	const float OverSpeed = FMath::Abs(CurrentSpeed) / FMath::Max(1.f, MaxSpeed);
+	MaxSpeed *= Cruise;
+	Acceleration *= FMath::Max(Cruise, OverSpeed);
+}
+
 void FShipMotor::StepCapital(const FShipDefinition& Definition, float DeltaTime)
 {
 	const FAbilityStatModifiers& Mods = Unit.GetModifiers();
@@ -151,6 +161,7 @@ void FShipMotor::StepCapital(const FShipDefinition& Definition, float DeltaTime)
 		MaxSpeed *= Rules.EngineDestroyedSpeedMultiplier;
 		Acceleration *= Rules.EngineDestroyedAccelMultiplier;
 	}
+	ApplyCruise(MaxSpeed, Acceleration);
 	float TargetSpeed = Intent.Throttle * MaxSpeed;
 	if (Intent.bBoost) TargetSpeed *= Rules.CapitalBoostMultiplier;
 	if (TargetSpeed < CurrentSpeed) Acceleration *= Rules.CapitalBrakeMultiplier; // brakes are slightly stronger
@@ -181,8 +192,9 @@ void FShipMotor::StepFighter(const FShipDefinition& Definition, float DeltaTime)
 
 	float MaxSpeed = Definition.MaxSpeed * Mods.SpeedMultiplier;
 	if (Intent.bBoost) MaxSpeed *= Rules.FighterBoostSpeedMultiplier;
+	float Acceleration = Definition.Acceleration * Mods.SpeedMultiplier * (Intent.bBoost ? Rules.FighterBoostAccelMultiplier : 1.f);
+	ApplyCruise(MaxSpeed, Acceleration);
 	const float TargetSpeed = Intent.Throttle * MaxSpeed;
-	const float Acceleration = Definition.Acceleration * Mods.SpeedMultiplier * (Intent.bBoost ? Rules.FighterBoostAccelMultiplier : 1.f);
 
 	IntegrateVelocity(TargetSpeed, Acceleration, Rules.RigidBodyFighterLateralDampingPerSec, DeltaTime);
 }

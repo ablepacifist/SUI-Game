@@ -38,7 +38,7 @@ private:
 	void DrawPlacementHeight(ASuiPlayerController& PC);
 	/** Floating hull and shield bars over capital ships and the selection. */
 	void DrawShipBars(ASuiPlayerController& PC);
-	/** The bottom-right radar: the planet unrolled round the camera, with ships, drop zones and the camera. */
+	/** The bottom-right radar: the planet unrolled round the camera, with ships, jump points and the camera. */
 	void DrawRadar(ASuiPlayerController& PC);
 	/** A circle outline on the canvas, segments. */
 	void DrawCircle(const FVector2D& Centre, float Radius, const FLinearColor& Color, float Thickness = 1.2f, int32 Segments = 28);

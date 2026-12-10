@@ -320,16 +320,30 @@ void FSimWorld::Step()
 	const float DeltaTime = FSimClock::DeltaTime;
 	for (double& P : PhaseMilliseconds) P = 0.0;
 
+	WellShips.Reset();
 	for (FSimUnit* Unit : Active)
 	{
 		Unit->PreviousPosition = Unit->Position;
 		Unit->PreviousRotation = Unit->Rotation;
+		if (Unit->IsAlive() && Unit->Definition && Unit->Definition->GravityWellRadius > 0.f && Unit->ArrivalPhase != EArrivalPhase::InHyperspace)
+		{
+			WellShips.Add(Unit);
+		}
 	}
 
 	Clock.AdvanceTick();
 
-	// Move orbiting bodies, then keep the battle shell centred on the frame body, which may itself be a moving moon.
-	SpaceFrame.StepBodies(DeltaTime);
+	// Move orbiting bodies and everything in their gravity wells with them, then keep the battle bounds centred on the
+	// first planet, which may itself be a moving moon.
+	{
+		const TArray<FCelestialBody>& Bodies = SpaceFrame.GetBodies();
+		TArray<FVector> BodyMoves;
+		BodyMoves.SetNumUninitialized(Bodies.Num());
+		for (int32 i = 0; i < Bodies.Num(); ++i) BodyMoves[i] = Bodies[i].Position;
+		SpaceFrame.StepBodies(DeltaTime);
+		for (int32 i = 0; i < Bodies.Num(); ++i) BodyMoves[i] = Bodies[i].Position - BodyMoves[i];
+		CarryWithBodies(BodyMoves);
+	}
 	if (SpaceFrame.HasFrameBody()) BattleSpace.PlanetCenter = SpaceFrame.PrimaryCenter();
 
 	{
@@ -462,6 +476,40 @@ void FSimWorld::Step()
 	Clock.AverageStepMilliseconds = FMath::Lerp(Clock.AverageStepMilliseconds, Clock.LastStepMilliseconds, 0.05f);
 }
 
+void FSimWorld::CarryWithBodies(const TArray<FVector>& BodyMoves)
+{
+	bool bAnyMoved = false;
+	for (const FVector& Move : BodyMoves) bAnyMoved |= !Move.IsZero();
+	if (!bAnyMoved) return;
+
+	// A point inside a body's gravity well moves with the body, so fleets keep station round a planet as it orbits.
+	auto Carry = [this, &BodyMoves](FVector& Point)
+	{
+		const int32 Body = GravityWellBodyAt(Point);
+		if (Body != INDEX_NONE) Point += BodyMoves[Body];
+	};
+	for (FSimUnit* Unit : Active)
+	{
+		if (Unit->DockShipId.IsValid() && Unit->DockPhase != FSimUnit::EDock::None) continue; // rides its carrier
+		if (Unit->IsGroundDock())
+		{
+			Carry(Unit->DockSeatLocal); // a seat on the ground is in world space
+			Carry(Unit->DockStartPosition);
+		}
+		Carry(Unit->Position);
+		Unit->Navigator.CarryPoints(Carry);
+	}
+	for (const FGroundSite& Site : GroundSites)
+	{
+		if (FSimUnit* Anchor = FindUnit(Site.AnchorId)) Carry(Anchor->Position);
+	}
+	for (FLandingRun& Run : LandingRuns) Carry(Run.GroundPoint);
+	for (const TUniquePtr<FFleetGroupSystem::FGroup>& Group : Groups.GetGroups()) Carry(Group->Destination);
+	for (FSimSquadron* Squadron : ActiveSquadrons) Squadron->CarryPoints(Carry);
+	Projectiles.CarryPoints(Carry);
+	Reinforcements.CarryPoints(Carry);
+}
+
 // --- Commands ---
 
 bool FSimWorld::RouteToSquadron(const FSimCommand& Command, FSimUnit& Issuer)
@@ -582,6 +630,7 @@ void FSimWorld::HandleCommand(const FSimCommandRef& Command)
 			if (FSimUnit* Member = FindUnit(MemberId))
 			{
 				Member->SetOrderedTarget(nullptr); // a move order cancels an attack
+				Reinforcements.CancelJumpOut(MemberId);
 				Units.Add(Member);
 			}
 		}
@@ -592,7 +641,7 @@ void FSimWorld::HandleCommand(const FSimCommandRef& Command)
 	{
 		if (Reinforcements.IsConfigured())
 		{
-			// In a battle the roster, population cap and drop zones apply, and ships arrive from hyperspace.
+			// In a battle the roster, population cap and jump points apply, and ships arrive from hyperspace.
 			const EReinforceResult Result = Reinforcements.Reinforce(Rc->FactionId, Rc->ShipDefinitionId, Rc->SpawnPosition, Rc->SpawnRotation);
 			if (Result != EReinforceResult::Accepted)
 			{
@@ -608,6 +657,12 @@ void FSimWorld::HandleCommand(const FSimCommandRef& Command)
 
 	if (Issuer == nullptr) return;
 	if (RouteToSquadron(*Command, *Issuer)) return;
+
+	// A new order replaces leaving through a jump point.
+	if (!Issuer->bIsPlayerControlled && (Command->As<FMoveCommand>() || Command->As<FAttackCommand>() || Command->As<FStopCommand>()))
+	{
+		Reinforcements.CancelJumpOut(Issuer->Id);
+	}
 
 	if (const FAutoLaunchCommand* Al = Command->As<FAutoLaunchCommand>())
 	{
@@ -651,6 +706,10 @@ void FSimWorld::HandleCommand(const FSimCommandRef& Command)
 			Issuer->Navigator.Stop();
 			Issuer->SetOrderedTarget(nullptr);
 		}
+	}
+	else if (Command->As<FJumpOutCommand>())
+	{
+		if (!Issuer->bIsPlayerControlled) Reinforcements.OrderJumpOut(*Issuer);
 	}
 	else if (const FFireStanceCommand* Fc = Command->As<FFireStanceCommand>())
 	{

@@ -9,15 +9,15 @@ namespace
 {
 	const TCHAR* Lancer = TEXT("ship.frigate.lancer");
 
-	/** The player's first drop-zone centre on the authored round map, or false when the map is missing. */
+	/** The player's home jump point centre on the authored round map, or false when the map is missing. */
 	bool RepZoneCentre(FSimWorld& World, FVector& OutCentre)
 	{
 		const FBattleMapDefinition* Map = Content().Find<FBattleMapDefinition>(TEXT("map.orbit.planet02"));
 		if (!Map) return false;
 		World.Match.Begin(*Map);
-		const FBattleSide* Side = World.Reinforcements.GetSide(Rep);
-		if (!Side || Side->DropZones.Num() == 0) return false;
-		OutCentre = Side->DropZones[0].Center;
+		const int32 Home = World.Reinforcements.HomeJumpPoint(Rep);
+		if (Home == INDEX_NONE) return false;
+		OutCentre = World.Reinforcements.JumpPointCenter(Home);
 		return true;
 	}
 }
@@ -37,13 +37,13 @@ bool FSuiPlacementMarkerTest::RunTest(const FString& Parameters)
 
 	R.UpdateMarker(Centre);
 	TestTrue(TEXT("has a marker"), R.HasMarker());
-	TestTrue(TEXT("inside the drop zone is allowed (green)"), R.IsMarkerOk());
+	TestTrue(TEXT("inside the jump point is allowed (green)"), R.IsMarkerOk());
 
-	R.UpdateMarker(-Centre); // the far side of the planet: in neither zone
+	R.UpdateMarker(-Centre); // the far side of the planet: in no jump point
 	TestFalse(TEXT("far outside is refused (red)"), R.IsMarkerOk());
 
-	// Height: raising the marker off the zone's mid-plane stays allowed while inside the drop sphere, refused beyond it.
-	const double Radius = World.Reinforcements.GetSide(Rep)->DropZones[0].Radius;
+	// Height: raising the marker off the centre stays allowed while inside the jump point's sphere, refused beyond it.
+	const double Radius = World.Reinforcements.JumpPointRadius(World.Reinforcements.HomeJumpPoint(Rep));
 	const FVector Up = World.SpaceFrame.LocalUp(Centre);
 	R.UpdateMarker(Centre + Up * (Radius * 0.5));
 	TestTrue(TEXT("raised but still inside the sphere is allowed"), R.IsMarkerOk());
@@ -95,7 +95,7 @@ bool FSuiPlacementOutsideTest::RunTest(const FString& Parameters)
 	R.SetPlayerFaction(Rep);
 	const int32 PendingBefore = World.Commands.PendingCount();
 	R.BeginPlacement(FName(Lancer));
-	TestTrue(TEXT("refused outside the zone"), R.RequestDrop(FName(Lancer), -Centre) == EReinforceResult::OutsideDropZone);
+	TestTrue(TEXT("refused outside every jump point"), R.RequestDrop(FName(Lancer), -Centre) == EReinforceResult::OutsideJumpPoint);
 	TestEqual(TEXT("no command queued"), World.Commands.PendingCount(), PendingBefore);
 	TestTrue(TEXT("the refusal is explained in the message"), R.GetLastMessage().Contains(TEXT("outside")));
 	return true;

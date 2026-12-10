@@ -156,12 +156,12 @@ FVector FSimWorld::ComputeStandOffPoint(const FSimUnit& Attacker, const FSimUnit
 	}
 
 	FVector Point = TargetPosition + FromTarget.GetSafeNormal() * StandOff;
-	if (SpaceFrame.HasBodies() && (SpaceFrame.IsOccluded(Point, TargetPosition) || !BattleSpace.ClampToShell(Point).Equals(Point, 1e-6)))
+	if (SpaceFrame.HasBodies() && (SpaceFrame.IsOccluded(Point, TargetPosition) || !BattleSpace.ClampInside(Point).Equals(Point, 1e-6)))
 	{
 		// The straight spot is inside or behind a body: go round to our side of the target, at its altitude.
 		Point = SpaceFrame.MoveAlong(TargetPosition, SpaceFrame.TangentToward(TargetPosition, Attacker.Position), StandOff);
 	}
-	return BattleSpace.ClampToShell(Point);
+	return BattleSpace.ClampInside(Point);
 }
 
 FVector FSimWorld::ComputeAttackPosition(const FSimUnit& Attacker, const FSimUnit& Target) const
@@ -199,11 +199,11 @@ FVector FSimWorld::ComputeAttackPosition(const FSimUnit& Attacker, const FSimUni
 	{
 		const FVector Tangent = FVector::CrossProduct(Up, Horizontal).GetSafeNormal();
 		const FVector Ahead = (Horizontal + Tangent * 0.35).GetSafeNormal();
-		return BattleSpace.ClampToShell(TargetPosition + Ahead * StandOff);
+		return BattleSpace.ClampInside(TargetPosition + Ahead * StandOff);
 	}
 
 	// Hold once near the firing point, but never so far that the shortest gun is out of range.
-	const FVector FiringPoint = BattleSpace.ClampToShell(TargetPosition + Horizontal * StandOff);
+	const FVector FiringPoint = BattleSpace.ClampInside(TargetPosition + Horizontal * StandOff);
 	const double RangeSlack = WeaponRange > 0.0 ? FMath::Max(50.0, WeaponRange * (1.0 - Rules().AttackStandOffFraction) * 0.75) : TargetRadius + 50.0;
 	const double HoldRadius = FMath::Min(TargetRadius + 50.0, RangeSlack);
 	return FVector::DistSquared(Attacker.Position, FiringPoint) < HoldRadius * HoldRadius ? Attacker.Position : FiringPoint;

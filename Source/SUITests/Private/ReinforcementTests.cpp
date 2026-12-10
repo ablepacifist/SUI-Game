@@ -37,7 +37,11 @@ namespace
 				Side.FactionId = Factions[i];
 				Side.RosterDefinition = &Rosters[i];
 				Side.PopulationCap = PopulationCap;
-				Side.DropZones.Add({ Zones[i], 1000.f });
+				FJumpPoint& Point = Map.JumpPoints.AddDefaulted_GetRef();
+				Point.Id = FName(*FString::Printf(TEXT("jump.%d"), i));
+				Point.Center = Zones[i];
+				Point.Radius = 1000.f;
+				Side.HomeJumpPoint = Point.Id;
 			}
 			Map.ResolveBodies();
 		}
@@ -114,7 +118,7 @@ bool FSuiRefusalsTest::RunTest(const FString& Parameters)
 	FTestBattle Battle(3, 1);
 	FReinforcementSystem& R = World.Reinforcements;
 	R.Configure(Battle.Map);
-	TestTrue(TEXT("outside the zone"), R.Reinforce(Rep, Frigate, SepZone, FQuat::Identity) == EReinforceResult::OutsideDropZone);
+	TestTrue(TEXT("outside every jump point"), R.Reinforce(Rep, Frigate, (RepZone + SepZone) * 0.5 + FVector(0, 0, 3000), FQuat::Identity) == EReinforceResult::OutsideJumpPoint);
 	TestTrue(TEXT("unknown unit"), R.Reinforce(Rep, TEXT("ship.does.not.exist"), RepZone, FQuat::Identity) == EReinforceResult::UnknownUnit);
 	TestTrue(TEXT("accepted (pop 2/3)"), R.Reinforce(Rep, Frigate, RepZone, FQuat::Identity) == EReinforceResult::Accepted);
 	TestTrue(TEXT("out of stock"), R.Reinforce(Rep, Frigate, RepZone, FQuat::Identity) == EReinforceResult::OutOfStock);
@@ -306,23 +310,30 @@ bool FSuiAuthoredMapTest::RunTest(const FString& Parameters)
 		TestTrue(TEXT("the altitude bound reaches past the planet's surface"), Map->MaxAltitude * 0.9 > SurfaceBelow);
 	}
 	auto AltitudeOf = [&Body](const FVector& P) { return FVector::Distance(P, Body.Position) - Body.Radius; };
+	TestTrue(TEXT("jump points"), Map->JumpPoints.Num() > 0);
+	for (const FJumpPoint& Point : Map->JumpPoints)
+	{
+		FVector Centre = Point.Center;
+		for (const FCelestialBody& Other : Map->GetBodies()) { if (Other.Id == Point.BodyId) Centre += Other.Position; }
+		if (bRound)
+		{
+			// The centre is above every body's lowest orbit, so ships arrive in open space, not inside a planet.
+			for (const FCelestialBody& Other : Map->GetBodies())
+			{
+				TestTrue(FString::Printf(TEXT("%s clear of %s"), *Point.Id.ToString(), *Other.Id.ToString()),
+					FVector::Distance(Centre, Other.Position) - Other.Radius >= Map->OrbitMinAltitude);
+			}
+		}
+		else
+		{
+			TestTrue(TEXT("jump point inside the map"), FVector(Centre.X, Centre.Y, 0.0).Size() + Point.Radius < Map->MapRadius);
+		}
+	}
 	for (const FBattleSide& Side : Map->Sides)
 	{
 		if (!TestNotNull(TEXT("roster"), Side.RosterDefinition)) continue;
 		TestTrue(TEXT("roster entries"), Side.RosterDefinition->Entries.Num() > 0);
-		TestTrue(TEXT("drop zones"), Side.DropZones.Num() > 0);
-		for (const FDropZone& Zone : Side.DropZones)
-		{
-			if (bRound)
-			{
-				const double Altitude = AltitudeOf(Zone.Center);
-				TestTrue(TEXT("drop zone in the orbit shell"), Altitude >= Map->OrbitMinAltitude && Altitude <= Map->OrbitMaxAltitude);
-			}
-			else
-			{
-				TestTrue(TEXT("drop zone inside the map"), FVector(Zone.Center.X, Zone.Center.Y, 0.0).Size() + Zone.Radius < Map->MapRadius);
-			}
-		}
+		TestTrue(TEXT("names a home jump point"), Map->JumpPoints.ContainsByPredicate([&Side](const FJumpPoint& Point) { return Point.Id == Side.HomeJumpPoint; }));
 		int32 StartPop = 0;
 		for (const FStartingUnit& Start : Side.StartingFleet)
 		{

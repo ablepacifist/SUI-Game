@@ -51,7 +51,7 @@ void SSuiReinforcePanel::Construct(const FArguments& InArgs)
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)
 				[
 					SNew(STextBlock).Font(Font(11)).ColorAndOpacity(FSlateColor(DimColor)).AutoWrapText(true)
-					.Text(FText::FromString(TEXT("Click a ship, then left-click inside a green sphere.")))
+					.Text(FText::FromString(TEXT("Click a ship, then left-click inside a jump point (blue sphere).")))
 				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.f, 0.f, 0.f, 4.f)
 				[

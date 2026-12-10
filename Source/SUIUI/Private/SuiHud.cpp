@@ -232,21 +232,14 @@ void ASuiHud::DrawRadar(ASuiPlayerController& Controller)
 	DrawCircle(C, R, FLinearColor(0.35f, 0.6f, 0.95f, 0.5f), 1.5f, 40);
 	if (Radar->IsRound()) DrawCircle(C, R * 0.5f, FLinearColor(0.4f, 0.55f, 0.85f, 0.5f), 1.2f, 32); // the horizon
 
-	// Drop zones, both sides: the player's green, the enemy's red.
+	// Jump points, shared by both sides.
 	const FName Mine = Controller.GetPlayerFaction();
-	if (World->Reinforcements.IsConfigured())
+	const FLinearColor JumpPointColor(0.4f, 0.7f, 1.f, 0.6f);
+	for (int32 i = 0; i < World->Reinforcements.NumJumpPoints(); ++i)
 	{
-		for (const FName& Faction : World->Match.GetFactions())
-		{
-			const FBattleSide* Side = World->Reinforcements.GetSide(Faction);
-			if (!Side) continue;
-			const FLinearColor Col = Faction == Mine ? FLinearColor(0.3f, 1.f, 0.4f, 0.6f) : FLinearColor(1.f, 0.35f, 0.3f, 0.5f);
-			for (const FDropZone& Zone : Side->DropZones)
-			{
-				const FVector2D ZP = Radar->WorldToRadar(Zone.Center);
-				if (FVector2D::Distance(ZP, C) <= R) DrawCircle(ZP, static_cast<float>(Radar->DropZoneRadiusPx(Zone.Center, Zone.Radius)), Col, 1.f, 20);
-			}
-		}
+		const FVector Centre = World->Reinforcements.JumpPointCenter(i);
+		const FVector2D ZP = Radar->WorldToRadar(Centre);
+		if (FVector2D::Distance(ZP, C) <= R) DrawCircle(ZP, static_cast<float>(Radar->SphereRadiusPx(Centre, World->Reinforcements.JumpPointRadius(i))), JumpPointColor, 1.f, 20);
 	}
 
 	// Units: the player's blue, the enemy's red, bigger when higher, the far side dimmed, a white ring on the selection.

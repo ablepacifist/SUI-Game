@@ -33,16 +33,7 @@
 			"factionId": "faction.republic",
 			"roster": "roster.republic.default",
 			"populationCap": 28,
-			"dropZones": [
-				{
-					"center": {
-						"x": 4500,
-						"y": 0,
-						"z": 0
-					},
-					"radius": 1500
-				}
-			],
+			"homeJumpPoint": "jump.moon_east",
 			"startingFleet": [
 				{
 					"definitionId": "ship.carrier.venator",
@@ -134,16 +125,7 @@
 			"factionId": "faction.separatist",
 			"roster": "roster.separatist.default",
 			"populationCap": 20,
-			"dropZones": [
-				{
-					"center": {
-						"x": -1446.2721,
-						"y": 3973.5999,
-						"z": 1539.0906
-					},
-					"radius": 1500
-				}
-			],
+			"homeJumpPoint": "jump.moon_north",
 			"startingFleet": [
 				{
 					"definitionId": "ship.frigate.acclamator",
@@ -232,6 +214,45 @@
 			]
 		}
 	],
+	"jumpPoints": [
+		{
+			"id": "jump.moon_east",
+			"center": {
+				"x": 4500,
+				"y": 0,
+				"z": 0
+			},
+			"radius": 1500
+		},
+		{
+			"id": "jump.moon_north",
+			"center": {
+				"x": -1446.2721,
+				"y": 3973.5999,
+				"z": 1539.0906
+			},
+			"radius": 1500
+		},
+		{
+			"id": "jump.big_planet",
+			"center": {
+				"x": 0,
+				"y": 0,
+				"z": 21000
+			},
+			"radius": 1500,
+			"bodyId": "bigplanet"
+		},
+		{
+			"id": "jump.deep_space",
+			"center": {
+				"x": 25000,
+				"y": 0,
+				"z": 0
+			},
+			"radius": 2000
+		}
+	],
 	"bodies": [
 		{
 			"id": "planet02",
@@ -315,7 +336,8 @@
 						}
 					]
 				}
-			]
+			],
+			"gravityWellRadius": 7500
 		},
 		{
 			"id": "bigplanet",
@@ -326,11 +348,11 @@
 				"z": -60000
 			},
 			"radius": 18000,
-			"definesLocalFrame": false,
+			"definesLocalFrame": true,
 			"routeAround": true,
 			"surfaceGravity": 30,
 			"orbitParentId": "planet02",
-			"orbitSpeedScale": 5,
+			"orbitSpeedScale": 0.06,
 			"atmosphereHeight": 1200,
 			"atmosphereColor": {
 				"r": 0.35,
@@ -350,7 +372,8 @@
 				"b": 0.85,
 				"a": 1
 			},
-			"surfaceSites": []
+			"surfaceSites": [],
+			"gravityWellRadius": 27000
 		}
 	],
 	"boundsMode": "PlanetShell",

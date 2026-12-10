@@ -12,7 +12,7 @@ class SUICONTROL_API FSuiReinforcement
 public:
 	explicit FSuiReinforcement(FSimWorld& InWorld) : World(InWorld) {}
 
-	/** The side whose roster, drop zones and population cap apply, the local commander. */
+	/** The side whose roster and population cap apply, the local commander. */
 	void SetPlayerFaction(FName Faction) { PlayerFaction = Faction; }
 	FName GetPlayerFaction() const { return PlayerFaction; }
 
