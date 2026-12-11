@@ -26,7 +26,8 @@ enum class ESquadronState : uint8
 /** Turns "fly toward this point" into a control intent, so squadron AI flies like a pilot. */
 namespace CraftSteering
 {
-	SUISIM_API FControlIntent Toward(const FSimUnit& Craft, FVector WorldPoint, float Throttle);
+	/** bRouteAroundBodies off flies straight at the point even close over a planet, for a strafing run that pulls up by itself. */
+	SUISIM_API FControlIntent Toward(const FSimUnit& Craft, FVector WorldPoint, float Throttle, bool bRouteAroundBodies = true);
 	/** Where a target will be when a craft flying at Speed reaches it. */
 	SUISIM_API FVector LeadPoint(const FVector& From, double Speed, const FVector& TargetPosition, const FVector& TargetVelocity);
 }
@@ -49,6 +50,7 @@ public:
 	FSimUnit* Carrier() const;
 	ESquadronState GetState() const { return State; }
 	FSimUnit* GetTarget() const { return Target; }
+	bool IsStrafingTroops() const { return bStrafingTroops; }
 	FSimUnit* GetOrderedTarget() const { return OrderedTarget; }
 	int32 GetRunsCompleted() const { return RunsCompleted; }
 	/** After a stop order: escorts its carrier without chasing enemies until told otherwise. */
@@ -99,6 +101,11 @@ private:
 	FControlIntent SteerOrbit(const FSimUnit& InLeader, const FVector& InAnchor, double Radius, float Throttle) const;
 	FControlIntent SteerSlot(const FSimUnit& Craft, const FSimUnit& InLeader, int32 Index, float BaseThrottle) const;
 	FControlIntent SteerEngage(const FSimUnit& Craft, int32 Index);
+	/** A strafing run at a point on the ground: dive at it, pull up low over the ground, climb away, come round again. */
+	FControlIntent SteerStrafe(const FSimUnit& Craft, int32 Index, const FVector& Point);
+	/** Strafe an enemy trooper on the ground, when there's no ship or ground target to fight. */
+	void StartStrafing(FSimEntityId SiteId, FSimEntityId TroopId);
+	void StopStrafing();
 	/** Steers a craft home and docks it when close. False once docked. */
 	bool SteerReturn(FSimUnit& Craft, int32 Index, FControlIntent& OutIntent);
 
@@ -108,6 +115,9 @@ private:
 	FSimUnit* Target = nullptr;
 	FSimUnit* OrderedTarget = nullptr;
 	FSimUnit* PossessedCraft = nullptr;
+	bool bStrafingTroops = false;
+	FSimEntityId StrafeSiteId;
+	FSimEntityId StrafeTroopId;
 	EWingmanStance WingmanStance = EWingmanStance::FollowMe;
 	FVector PatrolPoint = FVector::ZeroVector;
 	bool bHasPatrolPoint = false;

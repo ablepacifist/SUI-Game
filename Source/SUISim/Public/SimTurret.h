@@ -81,6 +81,10 @@ private:
 	void ManualStep();
 	void CapitalManualStep(float DeltaTime);
 	void UpdateTargeting();
+	/** No ship to shoot: an AI fighter's guns fire at the ground point it is strafing. */
+	void GroundAimStep(float DeltaTime);
+	/** A shot from the mount to this point would be stopped by a planet or a planetary shield. */
+	bool LineOfFireBlocked(const FVector& Point) const;
 	void FireOne();
 	FSimUnit* AcquireBestTarget();
 	double ProjectileSpeed() const;

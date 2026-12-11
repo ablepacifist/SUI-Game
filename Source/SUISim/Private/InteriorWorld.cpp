@@ -663,6 +663,19 @@ void FInteriorWorld::Fire(FInteriorUnit& Shooter, FInteriorUnit* Target, const F
 	ShotsThisTick.Add({ From, To, bHit, Shooter.FactionId });
 }
 
+int32 FInteriorWorld::DamageTroopsNear(const FVector& LocalPoint, double Radius, float Damage, FName ShooterFaction)
+{
+	int32 Hit = 0;
+	for (const TUniquePtr<FInteriorUnit>& Person : Units)
+	{
+		if (!Person->bAlive || Person->FactionId == ShooterFaction) continue;
+		if (FVector::DistSquared(Person->Position, LocalPoint) > Radius * Radius) continue;
+		ApplyTroopDamage(*Person, Damage);
+		++Hit;
+	}
+	return Hit;
+}
+
 void FInteriorWorld::ApplyTroopDamage(FInteriorUnit& Target, float Damage)
 {
 	if (!Target.bAlive) return;

@@ -46,6 +46,8 @@ public:
 	void Engage();
 	/** VisualSwap: toggle the map's art <-> the mismatched test art set, live. */
 	void SwapVisualSet();
+	/** VisualSwap scenario 3: the fighter row flies 1.5 km straight ahead, call again to bring it back. */
+	void FlyTheRow();
 	/** VisualSwap / Movement: frame the camera on ship N 1-based. */
 	void FocusShip(int32 OneBased);
 	/** Movement: send the fleet to waypoint N (1..3) in formation. */
@@ -124,6 +126,7 @@ private:
 
 	// VisualSwap
 	bool bMismatchedArt = false;
+	bool bRowFlownOut = false; // the fighter row in scenario 3 is out ahead, Space brings it back
 
 	float SmoothedFrameMs = 16.f;
 	FDelegateHandle DestroyedHandle;

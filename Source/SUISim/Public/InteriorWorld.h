@@ -91,6 +91,9 @@ public:
 	void SetUnitPlayerControlled(FSimEntityId Id, bool bControlled);
 	const TArray<TUniquePtr<FInteriorUnit>>& GetUnits() const { return Units; }
 	bool IsEmpty() const { return Units.Num() == 0; }
+	/** A shot from the sky landing at a local point: hurts every living trooper not of the shooter's side within Radius.
+	 *  Returns how many were hit. */
+	int32 DamageTroopsNear(const FVector& LocalPoint, double Radius, float Damage, FName ShooterFaction);
 
 	/** Sets the player-controlled unit's intent for the next step, from FInteriorMoveCommand. */
 	void SetPlayerIntent(float Forward, float Right, bool bRun, double YawDegrees, bool bFire, bool bSabotage);

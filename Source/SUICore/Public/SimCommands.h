@@ -222,12 +222,15 @@ struct FFlightInputCommand final : FSimCommand
 		, AimPoint(InAimPoint ? *InAimPoint : FVector::ZeroVector), bHasAimPoint(InAimPoint != nullptr) {}
 };
 
-/** Go aboard a ship and take control of a crew member. */
+/** Go aboard a ship and take control of a crew member. Getting out of a craft parked in the ship's hangar names that
+ *  craft, so the crew member starts on the deck beside it. */
 struct FInteriorEnterCommand final : FSimCommand
 {
 	SUI_COMMAND_TYPE(InteriorEnter)
 	FSimEntityId ShipId;
-	FInteriorEnterCommand(uint32 Tick, FSimEntityId Issuer, FSimEntityId InShipId) : FSimCommand(Tick, Issuer), ShipId(InShipId) {}
+	FSimEntityId BesideCraftId;
+	FInteriorEnterCommand(uint32 Tick, FSimEntityId Issuer, FSimEntityId InShipId, FSimEntityId InBesideCraftId = FSimEntityId::Invalid())
+		: FSimCommand(Tick, Issuer), ShipId(InShipId), BesideCraftId(InBesideCraftId) {}
 };
 
 /** Leave a ship's interior, hand the avatar back / return to the fleet view. */

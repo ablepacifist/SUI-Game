@@ -87,8 +87,8 @@ bool FSuiShieldStopsBombardmentTest::RunTest(const FString& Parameters)
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSuiShieldTakenTest, "SUI.Surface.TakingTheGeneratorKeepsTheShieldUpForYou", SUI_TEST_FLAGS)
 bool FSuiShieldTakenTest::RunTest(const FString& Parameters)
 {
-	// Taking the generator doesn't drop the shield: the dome is the player's now, and it stops every shot from outside, the player's own
-	// fleet's too, until their side lowers it.
+	// Taking the generator doesn't drop the shield: the dome is the player's now, and the player's own fleet holds its fire
+	// into it until their side lowers it.
 	FSimWorld World(Content());
 	FCelestialBody Moon;
 	MakeMoon(World, Moon);
@@ -99,7 +99,7 @@ bool FSuiShieldTakenTest::RunTest(const FString& Parameters)
 	World.CaptureShip(*O.Generator, Rep); // taken on the ground
 	Step(World, 25.f);
 	TestTrue(TEXT("the dome is still up, and the Rebels' now"), World.GetPlanetaryShields().Num() == 1 && World.GetPlanetaryShields()[0].Owner == Rep);
-	TestEqual(TEXT("so the Rebel bombardment still stops on it"), Health(*O.Tower), Tower0);
+	TestEqual(TEXT("so the Rebel fleet leaves the tower under it alone"), Health(*O.Tower), Tower0);
 	O.Generator->bShieldLowered = true; // lowered at its console
 	Step(World, 25.f);
 	TestEqual(TEXT("lowered, the dome is gone"), World.GetPlanetaryShields().Num(), 0);

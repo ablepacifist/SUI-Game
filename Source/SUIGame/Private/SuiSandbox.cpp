@@ -43,10 +43,11 @@ namespace
 		TEXT("3  Planet landing (your Dreadnought over a planet: launch a craft, fly down, SPACE to land on the ground)"),
 		TEXT("4  Carrier landing practice (select the X-wing, P to fly, up into a belly door, SPACE to land)"),
 		TEXT("5  Planetary shield (your fleet near the enemy outpost, no enemy fleet)"),
+		TEXT("6  Shield console (the generator is yours, your fleet over one enemy gun under your dome)"),
 	};
 	const TArray<FString> MovementScenarios = { TEXT("Formation flight (Alt+1/2/3 waypoints)") };
 	const TArray<FString> VisualSwapScenarios = { TEXT("Visual swap (Tab art, Alt+1..6 focus)"), TEXT("Every carrier in a row (hangar check)"),
-		TEXT("Every fighter in a row, all facing the same way (facing check)") };
+		TEXT("Every fighter in a row, all yours (Space flies the row out and back, sui.Fly <name> flies one)") };
 	const TArray<FString> NoScenarios;
 }
 
@@ -443,6 +444,53 @@ void FSuiSandbox::LoadScenario(int32 OneBased)
 			}
 			break;
 		}
+		if (Scenario == 6)
+		{
+			// The shield console, calm: the generator and the outpost's guns are already yours, the guns hold fire, and one
+			// enemy AA battery is left under your dome. Your fleet is ordered onto it from outside the dome, and holds its
+			// fire until the shield is lowered at the generator's console.
+			const TArray<FCelestialBody>& Bodies = World.SpaceFrame.GetBodies();
+			if (!World.SpaceFrame.HasFrameBody() || Bodies.Num() == 0 || Bodies[0].SurfaceSites.Num() == 0)
+			{
+				UE_LOG(LogSUIGame, Warning, TEXT("[Sandbox] the shield console needs a map with an outpost."));
+				break;
+			}
+			FSimUnit* Battery = nullptr;
+			for (FSimUnit* Unit : World.GetUnits())
+			{
+				if (!Unit->IsAlive() || !Unit->IsStructure()) continue;
+				if (Battery == nullptr && Unit->Definition->Id == FName(TEXT("ship.structure.aa_battery"))) { Battery = Unit; continue; }
+				Unit->SetFaction(Rep);
+				Unit->SetFireStance(EFireStance::HoldFire);
+			}
+			const FCelestialBody& Body = Bodies[0];
+			const FSurfaceSite& Outpost = Body.SurfaceSites[0];
+			// A little south of the outpost, so the guns on top of the hulls can bear on it.
+			const FVector Centre = FSpaceFrame::SurfaceToWorld(Body, Outpost.LatitudeDeg - 8.0, Outpost.LongitudeDeg, 1200.0);
+			const FVector North = FSpaceFrame::SurfaceToWorld(Body, Outpost.LatitudeDeg + 2.0, Outpost.LongitudeDeg, 1200.0) - Centre;
+			const FQuat Facing = World.SpaceFrame.TangentFrame(Centre, North);
+			const TCHAR* Fleet[] = { TEXT("ship.carrier.venator"), TEXT("ship.frigate.nebulon_b"), TEXT("ship.frigate.mc40a") };
+			for (int32 Index = 0; Index < UE_ARRAY_COUNT(Fleet); ++Index)
+			{
+				const FVector Position = Centre + Facing.GetRightVector() * ((Index - 1) * 450.0);
+				if (FSimUnit* Ship = World.SpawnUnit(FName(Fleet[Index]), Rep, Position, Facing))
+				{
+					if (Ship->Hangar) Ship->Hangar->bAutoLaunch = false;
+					Republic.Add(Ship);
+					AllShips.Add(Ship);
+				}
+			}
+			OrderAttack(Republic, Battery);
+			SelectRepublic();
+			if (ASuiPlayerController* Controller = PC.Get())
+			{
+				if (FSuiRtsCameraRig* Rig = Controller->GetRig())
+				{
+					Rig->SetViewToward(FSpaceFrame::SurfaceToWorld(Body, Outpost.LatitudeDeg, Outpost.LongitudeDeg, 300.0), North, 30.0, 2200.0);
+				}
+			}
+			break;
+		}
 		GuardedFrigate = SpawnShip(TEXT("ship.frigate.lancer"), Rep, 0, 0, 0, 0);
 		SetFrigateGuns(false); // the player is the defence
 		PlayerSquadron = SpawnSquadron(TEXT("squadron.fighter.dagger"), Rep, 0, 150, -600, FVector::ForwardVector, nullptr);
@@ -477,12 +525,14 @@ void FSuiSandbox::LoadScenario(int32 OneBased)
 		if (Scenario == 3)
 		{
 			// Every small craft side by side, all pointing forward: a model that faces the wrong way shows at once.
+			// All of them are yours, so each can be flown, and Space flies the whole row forward and back.
 			const TCHAR* Craft[] = { TEXT("ship.fighter.xwing"), TEXT("ship.interceptor.awing"), TEXT("ship.bomber.ywing"), TEXT("ship.bomber.bwing"),
 				TEXT("ship.transport.shuttle"), TEXT("ship.fighter.tie"), TEXT("ship.interceptor.tie_interceptor"), TEXT("ship.bomber.tie_bomber") };
 			for (int32 Index = 0; Index < UE_ARRAY_COUNT(Craft); ++Index)
 			{
-				if (FSimUnit* Ship = SpawnShip(Craft[Index], Index < 5 ? Rep : Sep, (Index - 3.5) * 40.0, 0, 0, 0)) Ship->SetFireStance(EFireStance::HoldFire);
+				if (FSimUnit* Ship = SpawnShip(Craft[Index], Rep, (Index - 3.5) * 40.0, 0, 0, 0)) Ship->SetFireStance(EFireStance::HoldFire);
 			}
+			bRowFlownOut = false;
 			Frame(0, 10, 0, 180, 15, 260); // in front of the row, looking back at their noses
 			break;
 		}
@@ -565,6 +615,21 @@ void FSuiSandbox::Engage()
 	SetStance(Republic, EFireStance::FireAtWill);
 	if (Scenario != 4) SetStance(Separatist, EFireStance::FireAtWill);
 	if (Scenario == 3 && CombatBombers && Separatist.Num() > 0) CombatBombers->OrderAttack(Separatist[0]);
+}
+
+void FSuiSandbox::FlyTheRow()
+{
+	// Each craft keeps its own lane, 1.5 km straight ahead and back again, so every one is seen flying nose first.
+	if (Current != ESuiSandbox::VisualSwap || Scenario != 3) return;
+	bRowFlownOut = !bRowFlownOut;
+	const uint32 Tick = NextTick();
+	for (int32 Index = 0; Index < AllShips.Num(); ++Index)
+	{
+		const FSimUnit* Craft = AllShips[Index];
+		if (!Craft || !Craft->IsAlive()) continue;
+		const FVector Goal = Place((Index - 3.5) * 40.0, 0, bRowFlownOut ? 1500.0 : 0.0);
+		World.Commands.Enqueue(MakeShared<FMoveCommand>(Tick, Craft->Id, Goal));
+	}
 }
 
 void FSuiSandbox::SetStance(const TArray<FSimUnit*>& Units, EFireStance Stance)
@@ -676,6 +741,13 @@ void FSuiSandbox::SendWave()
 			AllShips.Add(Destroyer);
 			World.Commands.Enqueue(MakeShared<FAttackCommand>(NextTick(), Destroyer->Id, Generator->Id));
 		}
+		// And a TIE flight that patrols low over the landing ground south of the dome, where troops come down.
+		const FVector Ground = FSpaceFrame::SurfaceToWorld(Bodies[0], Outpost.LatitudeDeg - 11.0, Outpost.LongitudeDeg, 600.0);
+		const FVector Start = FSpaceFrame::SurfaceToWorld(Bodies[0], Outpost.LatitudeDeg + 10.0, Outpost.LongitudeDeg, 900.0);
+		if (const FSquadronDefinition* Ties = World.Content.Find<FSquadronDefinition>(TEXT("squadron.fighter.tie")))
+		{
+			if (FSimSquadron* Flight = World.CreateSquadron(*Ties, Sep, Start, (Ground - Start).GetSafeNormal(), nullptr)) Flight->OrderPatrol(Ground);
+		}
 		return;
 	}
 	SpawnSquadron(TEXT("squadron.bomber.broadsword"), Sep, -300, 100, 3500, -FVector::ForwardVector, nullptr);
@@ -745,6 +817,7 @@ void FSuiSandbox::PollInput(ASuiPlayerController& Controller, bool bFlying)
 	else if (Current == ESuiSandbox::VisualSwap)
 	{
 		if (Controller.WasInputKeyJustPressed(EKeys::Tab) || Controller.WasInputKeyJustPressed(EKeys::F1)) SwapVisualSet();
+		if (Scenario == 3 && Controller.WasInputKeyJustPressed(EKeys::SpaceBar)) FlyTheRow();
 		if (bAlt)
 		{
 			const FKey Digits[6] = { EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six };

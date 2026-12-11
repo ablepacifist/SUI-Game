@@ -199,6 +199,55 @@ bool FSuiVisualSwapSandboxTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSuiFighterRowTest, "SUI.Sandbox.FighterRowIsYoursAndFliesNoseFirst", SUI_TEST_FLAGS)
+bool FSuiFighterRowTest::RunTest(const FString& Parameters)
+{
+	// The facing check: every small craft in a row, each one flyable, and Space sends them all straight ahead and back.
+	FHeadlessSandbox H;
+	H.Sandbox.Enter(ESuiSandbox::VisualSwap, 3);
+	Step(H.World, 0.2f);
+	TArray<FSimUnit*> Row;
+	for (FSimUnit* Unit : H.World.GetUnits())
+	{
+		if (Unit->IsAlive() && Unit->Definition->ShipClass != EShipClass::Structure) Row.Add(Unit);
+	}
+	TestEqual(TEXT("eight craft in the row"), Row.Num(), 8);
+	TMap<FSimUnit*, FVector> Start;
+	for (FSimUnit* Craft : Row)
+	{
+		TestEqual(Craft->Definition->Id.ToString() + TEXT(" is yours"), Craft->FactionId, Rep);
+		TestTrue(Craft->Definition->Id.ToString() + TEXT(" can be flown"), Craft->CanBePossessed());
+		Start.Add(Craft, Craft->Position);
+	}
+
+	H.Sandbox.FlyTheRow();
+	int32 Sideways = 0;
+	for (int32 Tick = 0; Tick < 20 * FSimClock::TickRate; ++Tick)
+	{
+		H.World.Step();
+		for (const FSimUnit* Craft : Row)
+		{
+			// Once under way a craft moves the way its nose points.
+			if (Craft->GetVelocity().Size() > 20.0 && FVector::DotProduct(Craft->GetVelocity().GetSafeNormal(), Craft->Rotation.GetForwardVector()) < 0.9) ++Sideways;
+		}
+	}
+	for (const FSimUnit* Craft : Row)
+	{
+		TestTrue(FString::Printf(TEXT("%s flew out (%.0f m)"), *Craft->Definition->Id.ToString(), FVector::Distance(Craft->Position, Start[Craft])),
+			FVector::Distance(Craft->Position, Start[Craft]) > 600.0);
+	}
+	TestEqual(TEXT("ticks a craft flew sideways or backwards"), Sideways, 0);
+
+	H.Sandbox.FlyTheRow();
+	Step(H.World, 40.f);
+	for (const FSimUnit* Craft : Row)
+	{
+		TestTrue(FString::Printf(TEXT("%s came back (%.0f m off)"), *Craft->Definition->Id.ToString(), FVector::Distance(Craft->Position, Start[Craft])),
+			FVector::Distance(Craft->Position, Start[Craft]) < 150.0);
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSuiSandboxOnTheBattleMapTest, "SUI.Sandbox.SandboxesPlayOnTheBattleMap", SUI_TEST_FLAGS)
 bool FSuiSandboxOnTheBattleMapTest::RunTest(const FString& Parameters)
 {
@@ -253,6 +302,36 @@ bool FSuiPlanetaryShieldSandboxTest::RunTest(const FString& Parameters)
 	H.Sandbox.SendWave();
 	H.World.Step();
 	TestEqual(TEXT("an enemy destroyer arrives"), CountShips(H.World, TEXT("ship.frigate.victory"), Sep), 1);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSuiShieldConsoleSandboxTest, "SUI.Sandbox.ShieldConsoleSceneHoldsFireUntilTheShieldIsLowered", SUI_TEST_FLAGS)
+bool FSuiShieldConsoleSandboxTest::RunTest(const FString& Parameters)
+{
+	// Scenario 6: the generator is yours, one enemy AA battery sits under your dome and your fleet hangs over it.
+	FHeadlessSandbox H;
+	H.Sandbox.Enter(ESuiSandbox::Possession, 6);
+	FSimUnit* Generator = nullptr;
+	FSimUnit* Battery = nullptr;
+	for (FSimUnit* Unit : H.World.GetUnits())
+	{
+		if (!Unit->IsStructure()) continue;
+		if (Unit->Definition->PlanetaryShieldRadius > 0.f) Generator = Unit;
+		if (Unit->FactionId == Sep) { TestNull(TEXT("only one enemy building"), Battery); Battery = Unit; }
+	}
+	if (!TestNotNull(TEXT("the generator"), Generator) || !TestNotNull(TEXT("the enemy AA battery"), Battery)) return false;
+	TestEqual(TEXT("the generator is yours"), Generator->FactionId, Rep);
+	TestEqual(TEXT("your three ships"), CountShips(H.World, NAME_None, Rep), 3);
+
+	Step(H.World, 20.f);
+	TestEqual(TEXT("the dome is yours"), H.World.GetPlanetaryShields().Num() > 0 ? H.World.GetPlanetaryShields()[0].Owner : NAME_None, Rep);
+	TestEqual(TEXT("your fleet holds fire into your own dome"), Battery->CurrentHull, Battery->GetMaxHull(), 0.01f);
+	TestEqual(TEXT("and your own buildings are untouched"), Generator->CurrentHull, Generator->GetMaxHull(), 0.01f);
+
+	Generator->bShieldLowered = true;
+	Step(H.World, 30.f);
+	TestTrue(FString::Printf(TEXT("lowered, the fleet hits the battery (%.0f / %.0f)"), Battery->CurrentHull, Battery->GetMaxHull()),
+		!Battery->IsAlive() || Battery->CurrentHull < Battery->GetMaxHull());
 	return true;
 }
 

@@ -107,9 +107,40 @@ bool FSimTurret::CanEngage(const FSimUnit* Target, FName HardpointSlotId) const
 	const double Range = EffectiveRange();
 	if (!ShotReachesHull(*Target, Mount, Point, Range)) return false;
 	if (!IsWithinArc(Point)) return false;
-	// No line of sight through a planet, moon or asteroid.
+	return !LineOfFireBlocked(Point);
+}
+
+bool FSimTurret::LineOfFireBlocked(const FVector& Point) const
+{
+	// No shot through a planet, moon or asteroid, or into our own side's planetary shield, which would stop it. Shots at
+	// an enemy's shield still go, they light it up.
+	const FVector Mount = MountPosition();
+	const FVector ToPoint = Point - Mount;
 	const FSpaceFrame& Frame = Parent.World.SpaceFrame;
-	return !Frame.HasBodies() || !Frame.IsOccluded(Mount, Point);
+	// The point may lie on a surface, so the planet test stops just short of it.
+	if (Frame.HasBodies() && ToPoint.SizeSquared() > 25.0 && Frame.IsOccluded(Mount, Point - ToPoint.GetSafeNormal() * 5.0)) return true;
+	double DomeDistance;
+	int32 DomeIndex;
+	return Parent.World.ShieldStopsShot(Mount, ToPoint, DomeDistance, DomeIndex) && Parent.World.GetPlanetaryShields()[DomeIndex].Owner == Parent.FactionId;
+}
+
+void FSimTurret::GroundAimStep(float DeltaTime)
+{
+	if (!Parent.bHasGroundAim || Parent.bIsPlayerControlled || IsSecondaryWeapon()) return; // torpedoes are for ships
+	const FVector Point = Parent.GroundAimPoint;
+	float TargetYaw, TargetElevation;
+	GetMountAngles(Point - MountPosition(), TargetYaw, TargetElevation);
+	const float ClampedYaw = FMath::Clamp(TargetYaw, Hardpoint.YawMinDeg, Hardpoint.YawMaxDeg);
+	const float ClampedElevation = FMath::Clamp(TargetElevation, Hardpoint.PitchMinDeg, Hardpoint.PitchMaxDeg);
+	const float Track = Weapon->TurretTrackingSpeedDeg * DeltaTime;
+	CurrentYaw = SimMath::MoveTowards(CurrentYaw, ClampedYaw, Track);
+	CurrentPitch = SimMath::MoveTowards(CurrentPitch, ClampedElevation, Track);
+	const bool bInArc = FMath::IsNearlyEqual(ClampedYaw, TargetYaw, 1e-5f) && FMath::IsNearlyEqual(ClampedElevation, TargetElevation, 1e-5f);
+	const float Tolerance = Parent.World.Rules().TurretAimToleranceDeg;
+	const bool bAligned = FMath::Abs(CurrentYaw - TargetYaw) <= Tolerance && FMath::Abs(CurrentPitch - TargetElevation) <= Tolerance;
+	const double Range = EffectiveRange();
+	const bool bInRange = FVector::DistSquared(Point, MountPosition()) <= Range * Range;
+	if (bInArc && bAligned && bInRange && CooldownTimer <= 0.f && SalvoRemaining == 0 && Weapon->ProjectileDefinition && !LineOfFireBlocked(Point)) StartSalvo();
 }
 
 void FSimTurret::SimStep(float DeltaTime)
@@ -157,7 +188,11 @@ void FSimTurret::SimStep(float DeltaTime)
 	}
 
 	UpdateTargeting();
-	if (CurrentTarget == nullptr) return;
+	if (CurrentTarget == nullptr)
+	{
+		GroundAimStep(DeltaTime);
+		return;
+	}
 
 	// ReturnFire: only shoot back after being attacked, unless this is the ordered target.
 	const bool bIsOrdered = CurrentTarget == OrderedTarget;

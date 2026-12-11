@@ -633,4 +633,59 @@ bool FSuiHangarTakeOffTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSuiHangarParkedFacingTheDoorTest, "SUI.Hangar.ParkedCraftFaceTheWayOutAndTakeOffWithoutTurningRound", SUI_TEST_FLAGS)
+bool FSuiHangarParkedFacingTheDoorTest::RunTest(const FString& Parameters)
+{
+	// Climb into any craft parked on any carrier's deck and the way out is in front of you: the hole for a door in the
+	// floor or roof, the door itself for a side door. Taking off from there never turns the craft round.
+	int32 Checked = 0;
+	for (const FShipDefinition* Definition : Content().GetAll<FShipDefinition>())
+	{
+		if (Definition == nullptr || !Definition->HangarBay.HasMouth() || (Definition->HangarCapacity <= 0 && Definition->Interior == nullptr)) continue;
+		const FString Name = Definition->Id.ToString();
+		const FHangarBay& Bay = Definition->HangarBay;
+		FSimWorld World(Content());
+		FSimUnit* Carrier = World.SpawnUnit(*Definition, Rep, FVector::ZeroVector, FQuat::Identity);
+		if (!TestNotNull(*(Name + TEXT(" spawns")), Carrier)) continue;
+		if (Carrier->Hangar) Carrier->Hangar->bAutoLaunch = false;
+		Step(World, 1.f);
+		// Fill the deck so berths on both sides of the door are used, not just the nearest one.
+		for (int32 i = 0; i < 6; ++i) World.ParkCraft(*Carrier, SuiTest::Ship(TEXT("ship.fighter.xwing")), /*bFarFromDoor*/ (i % 2) == 1);
+
+		TArray<FSimUnit*> Parked;
+		for (FSimUnit* Unit : World.GetUnits())
+		{
+			if (Unit && Unit->IsAlive() && Unit->IsDocked() && Unit->DockShipId == Carrier->Id) Parked.Add(Unit);
+		}
+		if (Parked.Num() == 0) continue; // nothing fits this bay
+		++Checked;
+		const FVector Door = Bay.MouthAxisCenter();
+		for (FSimUnit* Craft : Parked)
+		{
+			const FVector Seat = Craft->DockSeatLocal;
+			const FVector Nose = Craft->DockSeatRotation.GetForwardVector();
+			const FString Which = FString::Printf(TEXT("%s: %s at (%.0f, %.0f)"), *Name, *Craft->Definition->Id.ToString(), Seat.X, Seat.Y);
+			if (Bay.OpenAxis() == 2)
+			{
+				const FVector2D ToDoor(Door.X - Seat.X, Door.Y - Seat.Y);
+				if (ToDoor.Size() < 2.0) continue; // parked right over the hole, any way round is facing it
+				TestTrue(*(Which + TEXT(" faces the hole in the deck")), FVector2D::DotProduct(FVector2D(Nose.X, Nose.Y), ToDoor.GetSafeNormal()) > 0.0);
+			}
+			else
+			{
+				TestTrue(*(Which + TEXT(" faces the door")), Nose[Bay.OpenAxis()] * Bay.OpenSign() > 0.9);
+			}
+			// Through a floor door it only has to turn if the door is too narrow for it the way it is parked.
+			const FVector Footprint = Craft->DockSeatRotation.RotateVector(FVector(Craft->Definition->LengthMeters, Craft->Definition->WidthMeters, 0.0) * 0.5).GetAbs();
+			const bool bFitsAsParked = Bay.OpenAxis() != 2 || (Footprint.X + 1.0 <= Bay.MouthHalfExtent.X && Footprint.Y + 1.0 <= Bay.MouthHalfExtent.Y);
+			if (bFitsAsParked && World.BeginTakeOff(*Craft, *Carrier, 0, 0.f))
+			{
+				TestTrue(*(Which + TEXT(" takes off without turning round")), Craft->DockSeatRotation.AngularDistance(Craft->DockExitRotation) < FMath::DegreesToRadians(5.0));
+			}
+		}
+	}
+	TestTrue(TEXT("carriers checked"), Checked >= 8);
+	return true;
+}
+
 #endif

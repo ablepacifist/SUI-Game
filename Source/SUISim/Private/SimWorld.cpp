@@ -247,9 +247,13 @@ FSimUnit* FSimWorld::FindSquadronTarget(FName FactionId, const FVector& Squadron
 		if (DistanceToSquadron < OutNearestEnemyDistance) OutNearestEnemyDistance = static_cast<float>(DistanceToSquadron);
 		if (FVector::DistSquared(Unit->Position, Anchor) > RangeSquared && DistanceToSquadron > Range) continue;
 		if (SpaceFrame.HasBodies() && SpaceFrame.IsOccluded(SquadronPosition, Unit->Position)) continue; // behind a body
+		if (IsUnderEnemyShield(FactionId, Unit->Position)) continue; // can't fly in or shoot in
+		// Ships in space come first, then whatever stands on the ground: landed craft and buildings. Within each, the
+		// role's preferred class, then the nearest.
+		const bool bOnGround = Unit->IsStructure() || Unit->IsGroundDock();
 		const bool bSmall = SuiSim::IsSmallCraft(Unit->Definition->ShipClass);
 		const bool bPreferred = bPreferCapitalShips ? !bSmall : bSmall;
-		const double Score = (bPreferred ? 100000.0 : 0.0) - DistanceToSquadron;
+		const double Score = (bOnGround ? 0.0 : 1000000.0) + (bPreferred ? 100000.0 : 0.0) - DistanceToSquadron;
 		if (Score > BestScore)
 		{
 			BestScore = Score;
@@ -257,6 +261,52 @@ FSimUnit* FSimWorld::FindSquadronTarget(FName FactionId, const FVector& Squadron
 		}
 	}
 	return Best;
+}
+
+bool FSimWorld::FindGroundTroopTarget(FName FactionId, const FVector& SquadronPosition, const FVector& Anchor, double Range, FSimEntityId& OutSiteId, FSimEntityId& OutTroopId) const
+{
+	double Best = TNumericLimits<double>::Max();
+	for (const FGroundSite& Site : GroundSites)
+	{
+		const FSimUnit* AnchorUnit = FindUnit(Site.AnchorId);
+		const FInteriorWorld* Ground = GetInterior(Site.AnchorId);
+		if (AnchorUnit == nullptr || Ground == nullptr) continue;
+		for (const TUniquePtr<FInteriorUnit>& Person : Ground->GetUnits())
+		{
+			if (!Person->bAlive || Person->FactionId == FactionId || Person->FactionId.IsNone()) continue;
+			const FVector Where = AnchorUnit->TransformPoint(Person->Position);
+			const double Distance = FVector::Distance(SquadronPosition, Where);
+			if (FVector::DistSquared(Where, Anchor) > Range * Range && Distance > Range) continue;
+			if (IsUnderEnemyShield(FactionId, Where)) continue;
+			if (SpaceFrame.HasBodies() && SpaceFrame.IsOccluded(SquadronPosition, Where + SpaceFrame.LocalUp(Where) * 5.0)) continue; // over the horizon
+			if (Distance < Best)
+			{
+				Best = Distance;
+				OutSiteId = Site.AnchorId;
+				OutTroopId = Person->Id;
+			}
+		}
+	}
+	return Best < TNumericLimits<double>::Max();
+}
+
+bool FSimWorld::GroundTroopPosition(FSimEntityId SiteId, FSimEntityId TroopId, FVector& OutWorld) const
+{
+	const FSimUnit* AnchorUnit = FindUnit(SiteId);
+	const FInteriorWorld* Ground = IsGroundSite(SiteId) ? GetInterior(SiteId) : nullptr;
+	const FInteriorUnit* Person = Ground ? Ground->FindAvatar(TroopId) : nullptr;
+	if (AnchorUnit == nullptr || Person == nullptr || !Person->bAlive) return false;
+	OutWorld = AnchorUnit->TransformPoint(Person->Position);
+	return true;
+}
+
+void FSimWorld::DamageGroundAt(const FVector& WorldPoint, float Damage, FName ShooterFaction)
+{
+	const FSimEntityId SiteId = FindGroundSite(WorldPoint);
+	const FSimUnit* AnchorUnit = FindUnit(SiteId);
+	FInteriorWorld* Ground = SiteId.IsValid() ? GetInterior(SiteId) : nullptr;
+	if (AnchorUnit == nullptr || Ground == nullptr) return;
+	Ground->DamageTroopsNear(AnchorUnit->InverseTransformPoint(WorldPoint), Rules().GroundShotSplashMeters, Damage, ShooterFaction);
 }
 
 void FSimWorld::StepSquadrons(float DeltaTime)
@@ -543,7 +593,7 @@ void FSimWorld::HandleCommand(const FSimCommandRef& Command)
 	FSimUnit* Issuer = FindUnit(Command->IssuerId);
 
 	// Interior and boarding commands go to a ship's interior, not a fleet unit.
-	if (const FInteriorEnterCommand* Ie = Command->As<FInteriorEnterCommand>()) { EnterInterior(Ie->ShipId); return; }
+	if (const FInteriorEnterCommand* Ie = Command->As<FInteriorEnterCommand>()) { EnterInterior(Ie->ShipId, Ie->BesideCraftId); return; }
 	if (const FInteriorExitCommand* Ix = Command->As<FInteriorExitCommand>()) { ExitInterior(Ix->ShipId); return; }
 	if (const FInteriorMoveCommand* Im = Command->As<FInteriorMoveCommand>())
 	{

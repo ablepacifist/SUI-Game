@@ -154,7 +154,7 @@ void USuiEffectsComponent::HandleDamaged(const FUnitDamagedEvent& E)
 	if (E.HitPoint.IsZero()) return; // damage with no impact point
 	const FSimUnit* Unit = SimWorld->FindUnit(E.TargetId);
 	const float Size = FMath::Clamp(ShipLength(Unit) * 0.05f, 2.f, 40.f);
-	Play(E.bShieldHit ? FName(TEXT("hit.shield")) : FName(TEXT("hit.hull")), E.HitPoint, Size, Unit ? Unit->GetVelocity() : FVector::ZeroVector);
+	PlayOn(E.bShieldHit ? FName(TEXT("hit.shield")) : FName(TEXT("hit.hull")), E.TargetId, E.HitPoint, Size);
 	if (E.bShieldHit && Unit) AddBubble(*Unit, E.HitPoint);
 	PlaySound(E.bShieldHit ? FName(TEXT("hit.shield")) : FName(TEXT("hit.hull")), E.HitPoint);
 }
@@ -218,8 +218,7 @@ void USuiEffectsComponent::HandleWeaponFired(const FWeaponFiredEvent& E)
 		const FRotator Rotation = Direction.IsNearlyZero() ? FRotator::ZeroRotator : Direction.Rotation();
 		// The flash is made for hand weapons. Turbolasers need a much bigger one.
 		const float FlashScale = FMath::Max(Size, 6.f) * 4.0f;
-		if (UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), MuzzleFlashFX.Get(), SUI::ToWorld(Muzzle),
-			Rotation, FVector(FlashScale), true, true, ENCPoolMethod::AutoRelease))
+		if (SpawnNiagaraOn(MuzzleFlashFX.Get(), E.ShooterId, SUI::ToWorld(Muzzle), Rotation, FlashScale))
 		{
 			++NiagaraFlashesThisFrame;
 			bNiagara = true;
@@ -229,8 +228,7 @@ void USuiEffectsComponent::HandleWeaponFired(const FWeaponFiredEvent& E)
 	{
 		++MuzzleFlashesThisFrame;
 		const FName Key = Weapon && !Weapon->MuzzleVfxKey.IsNone() ? Weapon->MuzzleVfxKey : MuzzleKey(Type);
-		const FSimUnit* Shooter = SimWorld->FindUnit(E.ShooterId);
-		Play(Key, Muzzle, Size, Shooter ? Shooter->GetVelocity() : FVector::ZeroVector);
+		PlayOn(Key, E.ShooterId, Muzzle, Size);
 	}
 	PlaySound(Weapon && !Weapon->FireSoundKey.IsNone() ? Weapon->FireSoundKey : FireSoundKey(Type), Muzzle);
 }
@@ -253,7 +251,7 @@ void USuiEffectsComponent::HandleHardpointDestroyed(const FHardpointDestroyedEve
 {
 	const FSimUnit* Unit = SimWorld->FindUnit(E.EntityId);
 	const FSimHardpoint* Hardpoint = Unit ? Unit->FindHardpoint(E.SlotId) : nullptr;
-	if (Hardpoint) Play(TEXT("hardpoint.destroyed"), Unit->GetHardpointWorldPosition(*Hardpoint), ShipLength(Unit), Unit->GetVelocity(), /*bWithSound*/ true);
+	if (Hardpoint) PlayOn(TEXT("hardpoint.destroyed"), E.EntityId, Unit->GetHardpointWorldPosition(*Hardpoint), ShipLength(Unit), /*bWithSound*/ true);
 }
 
 void USuiEffectsComponent::HandleHyperspace(const FHyperspaceArrivalEvent& E)
@@ -284,6 +282,41 @@ void USuiEffectsComponent::HandleAbility(const FAbilityActivatedEvent& E)
 
 bool USuiEffectsComponent::Play(FName Key, const FVector& PositionMeters, float SubjectSize, const FVector& InheritVelocity, bool bWithSound)
 {
+	return PlayEffect(Key, PositionMeters, SubjectSize, InheritVelocity, bWithSound, nullptr);
+}
+
+bool USuiEffectsComponent::PlayOn(FName Key, FSimEntityId UnitId, const FVector& PositionMeters, float SubjectSize, bool bWithSound)
+{
+	const FSimUnit* Unit = SimWorld ? SimWorld->FindUnit(UnitId) : nullptr;
+	return PlayEffect(Key, PositionMeters, SubjectSize, FVector::ZeroVector, bWithSound, Unit && Unit->IsAlive() ? Unit : nullptr);
+}
+
+FVector USuiEffectsComponent::DrawnParticlePosition(int32 Index, float Alpha) const
+{
+	if (!Particles.IsValidIndex(Index) || Index >= Count) return FVector::ZeroVector;
+	const FParticle& P = Particles[Index];
+	const FSimUnit* Rider = P.Rider.IsValid() && SimWorld ? SimWorld->FindUnit(P.Rider) : nullptr;
+	return Rider ? DrawnTransform(*Rider, Alpha).TransformPosition(P.Position) : P.Position;
+}
+
+FTransform USuiEffectsComponent::DrawnTransform(const FSimUnit& Unit, float Alpha)
+{
+	return FTransform(FQuat::Slerp(Unit.PreviousRotation, Unit.Rotation, Alpha).GetNormalized(), FMath::Lerp(Unit.PreviousPosition, Unit.Position, static_cast<double>(Alpha)));
+}
+
+bool USuiEffectsComponent::SpawnNiagaraOn(UNiagaraSystem* System, FSimEntityId UnitId, const FVector& WorldCm, const FRotator& Rotation, float Scale)
+{
+	if (System == nullptr || GetWorld() == nullptr) return false;
+	if (USceneComponent* Anchor = UnitAnchor ? UnitAnchor(UnitId) : nullptr)
+	{
+		return UNiagaraFunctionLibrary::SpawnSystemAttached(System, Anchor, NAME_None, WorldCm, Rotation, FVector(Scale), EAttachLocation::KeepWorldPosition,
+			/*bAutoDestroy*/ true, ENCPoolMethod::AutoRelease) != nullptr;
+	}
+	return UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), System, WorldCm, Rotation, FVector(Scale), true, true, ENCPoolMethod::AutoRelease) != nullptr;
+}
+
+bool USuiEffectsComponent::PlayEffect(FName Key, const FVector& PositionMeters, float SubjectSize, const FVector& InheritVelocity, bool bWithSound, const FSimUnit* Rider)
+{
 	const FEffectEntry* Effect = Catalog().FindEffect(Key);
 	if (!Effect) return false;
 	for (const FEffectLayer& Layer : Effect->Layers)
@@ -307,6 +340,13 @@ bool USuiEffectsComponent::Play(FName Key, const FVector& PositionMeters, float 
 				Life *= 0.75f + 0.5f * Random01();
 			}
 			const float Delay = Layer.Delay + (Copies > 1 && Layer.Shape != EEffectShape::Sparks ? Random01() * Layer.Duration * 0.6f : 0.f);
+			if (Rider)
+			{
+				// Kept in the unit's own frame from here on, where the ship's motion doesn't move it.
+				AddParticle(Layer.Shape, Rider->Rotation.UnrotateVector(At - Rider->Position), Rider->Rotation.UnrotateVector(Velocity), Layer.Color,
+					Layer.StartSize * SubjectSize, Layer.EndSize * SubjectSize, Life, Delay, Layer.Thickness, Rider->Id);
+				continue;
+			}
 			AddParticle(Layer.Shape, At, Velocity, Layer.Color, Layer.StartSize * SubjectSize, Layer.EndSize * SubjectSize, Life, Delay, Layer.Thickness);
 		}
 	}
@@ -314,7 +354,7 @@ bool USuiEffectsComponent::Play(FName Key, const FVector& PositionMeters, float 
 	return true;
 }
 
-void USuiEffectsComponent::AddParticle(EEffectShape Shape, const FVector& Position, const FVector& Velocity, const FLinearColor& Color, float StartSize, float EndSize, float Life, float Delay, float Thickness)
+void USuiEffectsComponent::AddParticle(EEffectShape Shape, const FVector& Position, const FVector& Velocity, const FLinearColor& Color, float StartSize, float EndSize, float Life, float Delay, float Thickness, FSimEntityId Rider)
 {
 	if (Count >= ParticleCapacity)
 	{
@@ -322,7 +362,7 @@ void USuiEffectsComponent::AddParticle(EEffectShape Shape, const FVector& Positi
 		const int32 Victim = static_cast<int32>(Random01() * ParticleCapacity) % ParticleCapacity;
 		Particles[Victim] = Particles[--Count];
 	}
-	Particles[Count++] = FParticle{ Position, Velocity, FLinearColor(Color.R, Color.G, Color.B, 1.f), StartSize, EndSize, -Delay, FMath::Max(0.01f, Life), Thickness, Shape };
+	Particles[Count++] = FParticle{ Position, Velocity, FLinearColor(Color.R, Color.G, Color.B, 1.f), StartSize, EndSize, -Delay, FMath::Max(0.01f, Life), Thickness, Shape, Rider };
 }
 
 // --- Per frame ---
@@ -347,7 +387,8 @@ void USuiEffectsComponent::Advance(float DeltaTime, const FVector& CameraPositio
 	{
 		FParticle& P = Particles[i];
 		P.Age += DeltaTime;
-		if (P.Age >= P.Life)
+		const FSimUnit* Rider = P.Rider.IsValid() ? SimWorld->FindUnit(P.Rider) : nullptr;
+		if (P.Age >= P.Life || (P.Rider.IsValid() && (Rider == nullptr || !Rider->IsAlive()))) // a flash on a ship goes with it
 		{
 			Particles[i] = Particles[--Count];
 			continue;
@@ -376,7 +417,14 @@ void USuiEffectsComponent::Advance(float DeltaTime, const FVector& CameraPositio
 		const float T = P.Age / P.Life;
 		const float Grow = 1.f - (1.f - T) * (1.f - T); // fast, then easing out
 		double Size = FMath::Lerp(P.StartSize, P.EndSize, Grow);
-		const FVector World = SUI::ToWorld(P.Position);
+		FVector SimPosition = P.Position, SimVelocity = P.Velocity;
+		if (const FSimUnit* Rider = P.Rider.IsValid() ? SimWorld->FindUnit(P.Rider) : nullptr)
+		{
+			const FTransform RiderTransform = DrawnTransform(*Rider, Alpha);
+			SimPosition = RiderTransform.TransformPosition(P.Position);
+			SimVelocity = RiderTransform.TransformVector(P.Velocity);
+		}
+		const FVector World = SUI::ToWorld(SimPosition);
 		const float Fade = 1.f - T;
 		switch (P.Shape)
 		{
@@ -386,8 +434,8 @@ void USuiEffectsComponent::Advance(float DeltaTime, const FVector& CameraPositio
 		case EEffectShape::Sparks:
 		case EEffectShape::Streak:
 		{
-			const double Speed = P.Velocity.Size();
-			Glow->AddStreak(World, P.Velocity, SUI::ToWorld(Size + Speed * 0.12), SUI::ToWorld(Size * 0.35), CameraPosition, P.Color * (Fade * Fade));
+			const double Speed = SimVelocity.Size();
+			Glow->AddStreak(World, SimVelocity, SUI::ToWorld(Size + Speed * 0.12), SUI::ToWorld(Size * 0.35), CameraPosition, P.Color * (Fade * Fade));
 			break;
 		}
 		default:

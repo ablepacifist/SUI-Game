@@ -24,7 +24,7 @@ namespace
 		TEXT("Third-person camera on your own trooper to check the held gun: 0 behind (normal), 1 in front, 2 from the right, 3 from the left."));
 }
 
-bool ASuiPlayerController::EnterInteriorOf(FSimUnit* Ship)
+bool ASuiPlayerController::EnterInteriorOf(FSimUnit* Ship, const FSimUnit* BesideCraft)
 {
 	if (!EnsureBattle() || !Ship || Ship->Definition == nullptr || Ship->Definition->Interior == nullptr) return false;
 	FSimWorld& World = Sim->GetSim();
@@ -45,9 +45,16 @@ bool ASuiPlayerController::EnterInteriorOf(FSimUnit* Ship)
 		Status = FString::Printf(TEXT("Back with your boarding party on the %s.  WASD, mouse, left mouse fire, Tab switch, B to leave."), *Ship->Definition->GetDisplayName());
 		return true;
 	}
-	World.Commands.Enqueue(MakeShared<FInteriorEnterCommand>(World.Clock.CurrentTick + 1, Ship->Id, Ship->Id));
+	const FSimEntityId CraftId = BesideCraft ? BesideCraft->Id : FSimEntityId::Invalid();
+	World.Commands.Enqueue(MakeShared<FInteriorEnterCommand>(World.Clock.CurrentTick + 1, Ship->Id, Ship->Id, CraftId));
 	AboardShipId = Ship->Id;
 	TrooperYawDegrees = 0.0; // face the bow
+	if (BesideCraft)
+	{
+		// Face the way the craft faces, as the sim does when it puts you beside it.
+		const FVector Forward = Ship->InverseTransformDirection(BesideCraft->Forward());
+		TrooperYawDegrees = FMath::RadiansToDegrees(FMath::Atan2(Forward.Y, Forward.X));
+	}
 	TrooperPitchDegrees = 0.f;
 	Orders->EndMoveDrag();
 	Orders->CancelAbilityTargeting();

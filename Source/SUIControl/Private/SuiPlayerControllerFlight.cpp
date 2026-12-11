@@ -245,9 +245,9 @@ void ASuiPlayerController::Disembark()
 
 	if (Ship->FactionId == PlayerFaction)
 	{
-		// The player's own ship: step out as one of the crew. The craft stays in the bay.
+		// The player's own ship: step out beside the craft, which stays parked in the bay.
 		if (Pilot) Pilot->Release();
-		EnterInteriorOf(Ship);
+		EnterInteriorOf(Ship, Craft);
 		return;
 	}
 

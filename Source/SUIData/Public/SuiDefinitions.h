@@ -756,6 +756,11 @@ struct SUIDATA_API FCombatRulesDefinition : public FSuiDefinition
 	UPROPERTY() float SquadronOrbitRadiusMeters = 400.f;
 	UPROPERTY() float AttackReleaseMaxSeconds = 6.f;
 	UPROPERTY() float SquadronTravelMaxSeconds = 90.f;
+	// Fighters strafing the ground: a shot only hurts a trooper landing this close, so small targets are hard to hit.
+	UPROPERTY() float GroundShotSplashMeters = 1.f;
+	UPROPERTY() float GroundShotScatterMeters = 10.f; // a fighter strafing troops aims somewhere within this of its trooper: small targets are hard to hit
+	UPROPERTY() float StrafePullUpAltitudeMeters = 80.f; // a strafing run pulls up this low over the ground
+	UPROPERTY() float StrafeClimbAltitudeMeters = 300.f; // and climbs back this high before the next run
 	// Possession
 	UPROPERTY() float PlayerAimAssistDeg = 6.f;
 	// Collision avoidance and contacts
@@ -795,8 +800,8 @@ struct SUIDATA_API FCombatRulesDefinition : public FSuiDefinition
 	// Gravity wells: round every body, and round ships that project one, ships fly at their normal speed. Outside every
 	// well they cruise faster the further out they are, up to CruiseSpeedMultiplier.
 	UPROPERTY() float GravityWellRadii = 2.5f; // a body's well radius in body radii, unless the body sets its own
-	UPROPERTY() float CruiseSpeedMultiplier = 8.f;
-	UPROPERTY() float CruiseRampFraction = 0.5f; // full cruise this far past a well's edge, as a fraction of its radius
+	UPROPERTY() float CruiseSpeedMultiplier = 20.f;
+	UPROPERTY() float CruiseRampFraction = 0.25f; // full cruise this far past a well's edge, as a fraction of its radius
 	// Reinforcements
 	UPROPERTY() float HyperspaceArrivalSeconds = 2.5f;
 	UPROPERTY() float HyperspaceArrivalDistance = 3000.f;

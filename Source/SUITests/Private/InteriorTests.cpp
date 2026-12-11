@@ -1223,4 +1223,66 @@ bool FSuiInteriorParkedCraftAreSolidTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSuiInteriorGetOutBesideTheCraftTest, "SUI.Interior.GettingOutOfAParkedCraftPutsYouBesideIt", SUI_TEST_FLAGS)
+bool FSuiInteriorGetOutBesideTheCraftTest::RunTest(const FString& Parameters)
+{
+	// Getting out of a craft parked in your own ship's hangar puts you on the deck next to it, on every boardable ship.
+	for (const FString& ShipId : BoardableShipIds())
+	{
+		const TCHAR* Id = *ShipId;
+		FSimWorld World(Content());
+		FSimUnit* Carrier = World.SpawnUnit(Ship(Id), Rep, FVector::ZeroVector, FQuat::Identity);
+		FSimUnit* Craft = World.SpawnUnit(Ship(TEXT("ship.fighter.xwing")), Rep, FVector(0.0, 0.0, 2000.0), FQuat::Identity);
+		FVector Seat;
+		FQuat SeatRotation;
+		if (!World.FindBerth(*Craft, *Carrier, Seat, SeatRotation)) continue; // the bay test reports a missing berth
+		Craft->Position = Seat;
+		Craft->Rotation = SeatRotation;
+		Craft->DockTo(*Carrier, FSimUnit::EDock::Docked);
+
+		World.Commands.Enqueue(MakeShared<FInteriorEnterCommand>(World.Clock.CurrentTick + 1, Carrier->Id, Carrier->Id, Craft->Id));
+		World.Step();
+		FInteriorWorld* Interior = World.GetInterior(Carrier->Id);
+		const FInteriorUnit* Me = Interior ? Interior->GetPlayerAvatar() : nullptr;
+		if (!TestNotNull(FString::Printf(TEXT("%s: aboard"), Id), Me)) continue;
+
+		FVector Min, Max;
+		Craft->Definition->PartBounds(Min, Max);
+		const FVector CraftLocal = Carrier->InverseTransformPoint(Craft->TransformPoint((Min + Max) * 0.5));
+		const double Reach = FVector2D(Max.X - Min.X, Max.Y - Min.Y).Size() * 0.5 + 4.0;
+		const double Distance = FVector2D::Distance(FVector2D(Me->Position), FVector2D(CraftLocal));
+		TestTrue(FString::Printf(TEXT("%s: in the hangar"), Id), Interior->PlayerInRoom(TEXT("hangar_bay")));
+		TestTrue(FString::Printf(TEXT("%s: right beside the craft (%.1f m from its middle, at most %.1f)"), Id, Distance, Reach), Distance <= Reach);
+		TestFalse(FString::Printf(TEXT("%s: not inside the craft"), Id), Interior->InObstacle(Me->Position, 0.0));
+		TestTrue(FString::Printf(TEXT("%s: on deck you can walk on, not over the open door"), Id), Interior->IsWalkable(Me->Position));
+	}
+
+	// A craft that isn't parked in this ship, still flying or parked in another ship, is ignored: you start at your post.
+	FSimWorld World(Content());
+	FSimUnit* Carrier = World.SpawnUnit(Ship(TEXT("ship.carrier.venator")), Rep, FVector::ZeroVector, FQuat::Identity);
+	FSimUnit* Other = World.SpawnUnit(Ship(TEXT("ship.carrier.venator")), Rep, FVector(3000.0, 0.0, 0.0), FQuat::Identity);
+	FSimUnit* Flying = World.SpawnUnit(Ship(TEXT("ship.fighter.xwing")), Rep, FVector(0.0, 0.0, 600.0), FQuat::Identity);
+	FSimUnit* ParkedElsewhere = World.SpawnUnit(Ship(TEXT("ship.fighter.xwing")), Rep, FVector(3000.0, 0.0, 600.0), FQuat::Identity);
+	FVector Seat;
+	FQuat SeatRotation;
+	if (TestTrue(TEXT("the other Venator has a berth"), World.FindBerth(*ParkedElsewhere, *Other, Seat, SeatRotation)))
+	{
+		ParkedElsewhere->Position = Seat;
+		ParkedElsewhere->Rotation = SeatRotation;
+		ParkedElsewhere->DockTo(*Other, FSimUnit::EDock::Docked);
+	}
+	FInteriorWorld* Plain = World.EnterInterior(Carrier->Id);
+	if (!TestNotNull(TEXT("aboard the Venator"), Plain)) return false;
+	const FVector Post = Plain->GetPlayerAvatar()->Position;
+	World.ExitInterior(Carrier->Id);
+	for (const FSimUnit* Craft : { Flying, ParkedElsewhere })
+	{
+		FInteriorWorld* Interior = World.EnterInterior(Carrier->Id, Craft->Id);
+		if (!TestNotNull(TEXT("aboard"), Interior)) continue;
+		TestTrue(TEXT("a craft not parked here doesn't move you"), Interior->GetPlayerAvatar()->Position.Equals(Post, 0.01));
+		World.ExitInterior(Carrier->Id);
+	}
+	return true;
+}
+
 #endif

@@ -138,6 +138,17 @@ namespace
 		{
 			ForEachController(World, [](ASuiPlayerController& PC) { PC.DebugToggleGlobe(); });
 		}));
+	FAutoConsoleCommandWithWorldAndArgs SystemCommand(TEXT("sui.Camera.System"), TEXT("Flies out to the whole-system view, or back (the M key)."),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+		{
+			ForEachController(World, [](ASuiPlayerController& PC) { PC.DebugToggleSystemView(); });
+		}));
+	FAutoConsoleCommandWithWorldAndArgs FlyToCommand(TEXT("sui.Camera.FlyTo"),
+		TEXT("Flies the camera to a planet or moon, as a double-click on it does: sui.Camera.FlyTo <body id> [latitude] [longitude]"),
+		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
+		{
+			ForEachController(World, [&](ASuiPlayerController& PC) { PC.DebugFlyToBody(Args.Num() > 0 ? Args[0] : FString(), Arg(Args, 1, 0), Arg(Args, 2, 0)); });
+		}));
 	FAutoConsoleCommandWithWorldAndArgs ViewCommand(TEXT("sui.Camera.View"),
 		TEXT("Puts the camera over a point round the planet: sui.Camera.View <latitude> <longitude> <altitude m> [pitch] [distance m]"),
 		FConsoleCommandWithWorldAndArgsDelegate::CreateLambda([](const TArray<FString>& Args, UWorld* World)
@@ -249,6 +260,20 @@ void ASuiPlayerController::DebugFollowSelection(double DistanceMeters)
 void ASuiPlayerController::DebugToggleGlobe()
 {
 	if (EnsureBattle()) Rig->ToggleGlobeView();
+}
+
+void ASuiPlayerController::DebugToggleSystemView()
+{
+	if (EnsureBattle()) Rig->ToggleSystemView();
+}
+
+void ASuiPlayerController::DebugFlyToBody(const FString& BodyId, double LatitudeDeg, double LongitudeDeg)
+{
+	if (!EnsureBattle()) return;
+	const TArray<FCelestialBody>& Bodies = Sim->GetSim().SpaceFrame.GetBodies();
+	const int32 Index = Bodies.IndexOfByPredicate([&](const FCelestialBody& Body) { return Body.Id.ToString().Contains(BodyId); });
+	if (Index == INDEX_NONE) { Status = FString::Printf(TEXT("No body called %s."), *BodyId); return; }
+	Rig->FlyToBody(Index, FSpaceFrame::SurfaceToWorld(Bodies[Index], LatitudeDeg, LongitudeDeg, 0.0));
 }
 
 void ASuiPlayerController::DebugView(double LatitudeDeg, double LongitudeDeg, double Altitude, double Pitch, double Distance)

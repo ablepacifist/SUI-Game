@@ -335,4 +335,157 @@ bool FSuiGroundObjectiveDeterminismTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+namespace
+{
+	// A Republic squad out on the moon at lat 0, lon 0, their transport flown away, so only the troopers are there.
+	FInteriorWorld* SquadOnTheGround(FSimWorld& World, const FCelestialBody& Moon, FSimEntityId& OutSiteId)
+	{
+		FSimUnit* Craft = LandTransport(World, Moon, 0.0, 0.0);
+		FInteriorWorld* Ground = World.DisembarkOnSurface(*Craft, Rep, 8, /*bPossessFirst*/ false);
+		OutSiteId = World.FindGroundSite(Craft->Position);
+		World.DespawnUnit(*Craft);
+		return Ground;
+	}
+
+	float TroopDamage(const FInteriorWorld& Ground, FName Faction)
+	{
+		float Lost = 0.f;
+		for (const TUniquePtr<FInteriorUnit>& Person : Ground.GetUnits())
+		{
+			if (Person->FactionId == Faction) Lost += Person->Definition->MaxHealth - Person->Health;
+		}
+		return Lost;
+	}
+
+	FSimSquadron& TiesOverhead(FSimWorld& World, const FCelestialBody& Moon, double Altitude)
+	{
+		const FVector Overhead = FSpaceFrame::SurfaceToWorld(Moon, 0.0, 6.0, Altitude);
+		FSimSquadron& Ties = *World.CreateSquadron(*Content().Find<FSquadronDefinition>(TEXT("squadron.fighter.tie")), Sep, Overhead, FVector::ZAxisVector, nullptr);
+		Ties.OrderPatrol(Overhead);
+		return Ties;
+	}
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSuiGroundStrafeTest, "SUI.Ground.FightersStrafeTroopsInRunsAndNeverHitTheGround", SUI_TEST_FLAGS)
+bool FSuiGroundStrafeTest::RunTest(const FString& Parameters)
+{
+	// TIE fighters with nothing in space to fight strafe the Republic squad: dive, pull up low, climb away, come round
+	// again. They don't circle overhead doing nothing, and none flies into the ground.
+	FSimWorld World(Content());
+	FCelestialBody Moon;
+	MakeMoon(World, Moon);
+	FSimEntityId SiteId;
+	FInteriorWorld* Ground = SquadOnTheGround(World, Moon, SiteId);
+	if (!TestNotNull(TEXT("the squad is on the ground"), Ground)) return false;
+	FSimSquadron& Ties = TiesOverhead(World, Moon, 600.0);
+	const int32 Craft = Ties.GetMembers().Num();
+	FSimUnit* Leader = Ties.GetMembers()[0];
+
+	double Lowest = TNumericLimits<double>::Max();
+	int32 Runs = 0;
+	bool bLow = false, bStrafed = false;
+	int32 StandingAtOneMinute = 0;
+	for (int32 Tick = 0; Tick < 120 * 30; ++Tick)
+	{
+		World.Step();
+		bStrafed |= Ties.IsStrafingTroops();
+		if (Tick == 60 * 30)
+		{
+			for (const TUniquePtr<FInteriorUnit>& Person : Ground->GetUnits()) StandingAtOneMinute += Person->bAlive && Person->FactionId == Rep ? 1 : 0;
+		}
+		for (const FSimUnit* Tie : Ties.GetMembers()) Lowest = FMath::Min(Lowest, World.SpaceFrame.Altitude(Tie->Position));
+		if (Leader->IsAlive())
+		{
+			const double Altitude = World.SpaceFrame.Altitude(Leader->Position);
+			if (!bLow && Altitude < 150.0) { bLow = true; ++Runs; }
+			if (bLow && Altitude > 250.0) bLow = false;
+		}
+	}
+	TestTrue(TEXT("they went after the troopers"), bStrafed);
+	int32 Standing = 0;
+	for (const TUniquePtr<FInteriorUnit>& Person : Ground->GetUnits()) Standing += Person->bAlive && Person->FactionId == Rep ? 1 : 0;
+	TestTrue(FString::Printf(TEXT("the troopers were hit (%d of 8 still standing, %.0f health lost)"), Standing, TroopDamage(*Ground, Rep)), Standing < 8 || TroopDamage(*Ground, Rep) > 0.f);
+	TestTrue(FString::Printf(TEXT("but small targets are hard to hit: not all gone in a minute (%d left)"), StandingAtOneMinute), StandingAtOneMinute > 0);
+	TestTrue(FString::Printf(TEXT("in separate runs, pulling up and climbing in between (%d runs)"), Runs), Runs >= 3);
+	TestTrue(FString::Printf(TEXT("no fighter flew into the ground (lowest %.0f m)"), Lowest), Lowest > 10.0);
+	int32 Alive = 0;
+	for (const FSimUnit* Tie : Ties.GetMembers()) Alive += Tie->IsAlive() ? 1 : 0;
+	TestEqual(TEXT("none crashed"), Alive, Craft);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSuiGroundSpaceFirstTest, "SUI.Ground.FightersFightShipsInSpaceBeforeTroops", SUI_TEST_FLAGS)
+bool FSuiGroundSpaceFirstTest::RunTest(const FString& Parameters)
+{
+	// The same squad and fighters, with a Republic frigate up in space nearby: the fighters go for the frigate and leave
+	// the troopers alone while it is there.
+	FSimWorld World(Content());
+	FCelestialBody Moon;
+	MakeMoon(World, Moon);
+	FSimEntityId SiteId;
+	FInteriorWorld* Ground = SquadOnTheGround(World, Moon, SiteId);
+	if (!TestNotNull(TEXT("the squad is on the ground"), Ground)) return false;
+	const FVector Up = FSpaceFrame::SurfaceToWorld(Moon, 0.0, 10.0, 900.0);
+	FSimUnit* Frigate = World.SpawnUnit(Ship(TEXT("ship.frigate.lancer")), Rep, Up, World.SpaceFrame.TangentFrame(Up, FVector::ZAxisVector));
+	Frigate->SetFireStance(EFireStance::HoldFire);
+	FSimSquadron& Ties = TiesOverhead(World, Moon, 600.0);
+	bool bStrafed = false;
+	Step(World, 20.f);
+	for (int32 i = 0; i < 20 * 30; ++i) { World.Step(); bStrafed |= Ties.IsStrafingTroops(); }
+	TestTrue(TEXT("they are fighting the frigate"), Ties.GetTarget() == Frigate);
+	TestFalse(TEXT("never strafing while it is there"), bStrafed);
+	TestEqual(TEXT("the troopers are unhurt"), TroopDamage(*Ground, Rep), 0.f, 0.01f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSuiGroundShieldedTroopsTest, "SUI.Ground.FightersLeaveTroopsUnderAnEnemyShieldAlone", SUI_TEST_FLAGS)
+bool FSuiGroundShieldedTroopsTest::RunTest(const FString& Parameters)
+{
+	// The squad stands under a Republic planetary shield: the TIE fighters can't get in or shoot in, so they don't try,
+	// and they don't hang around over the dome.
+	FSimWorld World(Content());
+	FCelestialBody Moon;
+	MakeMoon(World, Moon);
+	FSimEntityId SiteId;
+	FInteriorWorld* Ground = SquadOnTheGround(World, Moon, SiteId);
+	if (!TestNotNull(TEXT("the squad is on the ground"), Ground)) return false;
+	FSimUnit* Generator = PlaceStructure(World, Moon, Ship(TEXT("ship.structure.shield_generator")), 0.0, 1.5);
+	Generator->SetFaction(Rep);
+	FSimSquadron& Ties = TiesOverhead(World, Moon, 600.0);
+	bool bStrafed = false;
+	for (int32 i = 0; i < 40 * 30; ++i) { World.Step(); bStrafed |= Ties.IsStrafingTroops(); }
+	TestFalse(TEXT("no strafing under an enemy shield"), bStrafed);
+	TestEqual(TEXT("the troopers are unhurt"), TroopDamage(*Ground, Rep), 0.f, 0.01f);
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSuiGroundOwnShieldTest, "SUI.Surface.NobodyShootsIntoTheirOwnShield", SUI_TEST_FLAGS)
+bool FSuiGroundOwnShieldTest::RunTest(const FString& Parameters)
+{
+	// The Republic took a tower under the Separatist shield. A Separatist warship overhead would only hit its own dome,
+	// so it holds its fire at the tower until the dome is lowered.
+	FSimWorld World(Content());
+	FCelestialBody Moon;
+	MakeMoon(World, Moon);
+	FSimUnit* Generator = PlaceStructure(World, Moon, Ship(TEXT("ship.structure.shield_generator")), 0.0, 0.0);
+	Generator->SetFireStance(EFireStance::HoldFire);
+	FSimUnit* Taken = PlaceStructure(World, Moon, Tower(), 0.0, 2.0); // about 100 m away, under the dome
+	Taken->SetFaction(Rep);
+	Taken->SetFireStance(EFireStance::HoldFire);
+	const FVector Overhead = FSpaceFrame::SurfaceToWorld(Moon, 0.0, 8.0, 1200.0);
+	FSimUnit* Warship = World.SpawnUnit(Ship(TEXT("ship.battleship.dreadnought")), Sep, Overhead, World.SpaceFrame.TangentFrame(Overhead, FVector::ZAxisVector));
+	Warship->SetFireStance(EFireStance::FireAtWill);
+	int32 DomeHits = 0;
+	World.Events.OnPlanetaryShieldImpact.AddLambda([&DomeHits](const FPlanetaryShieldImpactEvent&) { ++DomeHits; });
+	Step(World, 30.f);
+	TestEqual(TEXT("the warship never fires into its own dome"), DomeHits, 0);
+	TestEqual(TEXT("so the tower is untouched"), Taken->CurrentHull, Taken->GetMaxHull(), 0.01f);
+
+	Generator->bShieldLowered = true; // lowered at its console
+	Step(World, 30.f);
+	TestTrue(FString::Printf(TEXT("with the dome down it opens fire on the tower (%.0f / %.0f)"), Taken->CurrentHull, Taken->GetMaxHull()),
+		!Taken->IsAlive() || Taken->CurrentHull < Taken->GetMaxHull());
+	return true;
+}
+
 #endif

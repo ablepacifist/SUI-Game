@@ -5,12 +5,12 @@
 
 // --- Steering ---
 
-FControlIntent CraftSteering::Toward(const FSimUnit& Craft, FVector WorldPoint, float Throttle)
+FControlIntent CraftSteering::Toward(const FSimUnit& Craft, FVector WorldPoint, float Throttle, bool bRouteAroundBodies)
 {
 	constexpr float SteeringGain = 3.f;
 	// A point on the other side of a planet: head for the next point round it instead.
 	const FSpaceFrame& Frame = Craft.World.SpaceFrame;
-	if (Frame.HasBodies())
+	if (bRouteAroundBodies && Frame.HasBodies())
 	{
 		WorldPoint = Frame.NextWaypoint(Craft.Position, WorldPoint, Craft.World.Rules().PlanetRouteClearanceMeters * 0.5);
 	}
@@ -97,6 +97,7 @@ void FSimSquadron::SetWingmanStance(EWingmanStance Stance)
 
 void FSimSquadron::ResumeAi()
 {
+	StopStrafing();
 	SetTarget(nullptr);
 	Target = nullptr;
 	SetState(IdleState());
@@ -131,6 +132,7 @@ void FSimSquadron::OrderPatrol(const FVector& Point, bool bIgnoreEnemiesOnTheWay
 	bStandDown = false;
 	bTravelling = bIgnoreEnemiesOnTheWay;
 	TravelTimer = 0.f;
+	StopStrafing();
 	SetTarget(nullptr);
 	if (State != ESquadronState::Launching || !AnyStillAboard(Members)) SetState(ESquadronState::Patrol); // else once it's out
 	DecisionCountdown = 0;
@@ -140,6 +142,7 @@ void FSimSquadron::OrderEscort()
 {
 	bHasPatrolPoint = false;
 	OrderedTarget = nullptr;
+	StopStrafing();
 	SetTarget(nullptr);
 	const FSimUnit* Craft = Carrier();
 	const bool bHasCarrier = Craft && Craft->IsAlive();
@@ -157,6 +160,7 @@ void FSimSquadron::OrderEscort()
 
 void FSimSquadron::OrderReturnToHangar()
 {
+	StopStrafing();
 	const FSimUnit* Craft = Carrier();
 	if (Craft && Craft->IsAlive()) SetState(ESquadronState::ReturnToHangar);
 }
@@ -252,8 +256,25 @@ void FSimSquadron::SetState(ESquadronState NewState)
 	if (NewState == ESquadronState::AttackExtend && Leader()) ExtendDirection = Leader()->Forward();
 }
 
+void FSimSquadron::StartStrafing(FSimEntityId SiteId, FSimEntityId TroopId)
+{
+	SetTarget(nullptr);
+	bStrafingTroops = true;
+	StrafeSiteId = SiteId;
+	StrafeTroopId = TroopId;
+	SetState(ESquadronState::Engage);
+}
+
+void FSimSquadron::StopStrafing()
+{
+	if (!bStrafingTroops) return;
+	bStrafingTroops = false;
+	for (FSimUnit* Member : Members) Member->bHasGroundAim = false;
+}
+
 void FSimSquadron::SetTarget(FSimUnit* NewTarget)
 {
+	if (NewTarget) StopStrafing();
 	if (Target == NewTarget) return;
 	Target = NewTarget;
 	for (FSimUnit* Member : Members)
@@ -300,6 +321,12 @@ void FSimSquadron::Decide()
 	float NearestEnemy;
 	FSimUnit* Best = World.FindSquadronTarget(FactionId, Leader()->Position, AnchorPoint, EngageRange, Definition.IsBomberRole(), NearestEnemy);
 	LastNearestEnemyDistance = NearestEnemy;
+	// Nothing in space or standing on the ground to fight: enemy troopers to strafe, so the squadron helps the ground
+	// battle instead of hanging around. A trooper that fell is dropped.
+	FVector TroopPoint;
+	if (bStrafingTroops && !World.GroundTroopPosition(StrafeSiteId, StrafeTroopId, TroopPoint)) StopStrafing();
+	FSimEntityId TroopSite, Troop;
+	const bool bTroops = Best == nullptr && !bStandDown && World.FindGroundTroopTarget(FactionId, Leader()->Position, AnchorPoint, EngageRange, TroopSite, Troop);
 	const FSimUnit* Craft = Carrier();
 	const bool bCarrierAlive = Craft && Craft->IsAlive();
 
@@ -339,6 +366,7 @@ void FSimSquadron::Decide()
 			bTravelling = false;
 		}
 		if (FSimUnit* Pick = OrderedTarget ? OrderedTarget : Best) EnterCombatState(Pick);
+		else if (bTroops) StartStrafing(TroopSite, Troop);
 		break;
 	}
 
@@ -346,7 +374,9 @@ void FSimSquadron::Decide()
 		if (OrderedTarget && Target != OrderedTarget) SetTarget(OrderedTarget);
 		if (Target == nullptr)
 		{
-			if (Best) SetTarget(Best);
+			if (Best) SetTarget(Best); // a ship or a ground target turned up: it comes before troopers
+			else if (bStrafingTroops) {}
+			else if (bTroops) StartStrafing(TroopSite, Troop);
 			else SetState(IdleState());
 		}
 		break;
@@ -357,7 +387,8 @@ void FSimSquadron::Decide()
 			SetTarget(OrderedTarget ? OrderedTarget : Best);
 			if (Target == nullptr)
 			{
-				SetState(IdleState());
+				if (bTroops) StartStrafing(TroopSite, Troop);
+				else SetState(IdleState());
 				break;
 			}
 		}
@@ -414,6 +445,24 @@ void FSimSquadron::Steer()
 	FSimUnit* Lead = Leader();
 	if (Lead == nullptr) return;
 	const float Cruise = Definition.CruiseThrottle;
+	// Strafing a trooper: every gun aims at where it stands now.
+	FVector StrafePoint = FVector::ZeroVector;
+	const bool bStrafe = State == ESquadronState::Engage && Target == nullptr && bStrafingTroops && World.GroundTroopPosition(StrafeSiteId, StrafeTroopId, StrafePoint);
+	// Each craft's aim wanders a few metres round the trooper, shot to shot, so a run hits now and then rather than every time.
+	const double Scatter = bStrafe ? World.Scale().ToWorldDistance(World.Rules().GroundShotScatterMeters) : 0.0;
+	const FVector GroundUp = bStrafe ? World.SpaceFrame.LocalUp(StrafePoint) : FVector::ZAxisVector;
+	for (FSimUnit* Member : Members)
+	{
+		Member->bHasGroundAim = bStrafe;
+		Member->GroundAimPoint = StrafePoint;
+		if (!bStrafe || Scatter <= 0.0) continue;
+		FRandomStream Shake(static_cast<int32>(World.Clock.CurrentTick * 2654435761u ^ Member->Id.Value * 40503u));
+		const FVector Across = SphereMath::AnyPerpendicular(GroundUp);
+		const FVector Along = FVector::CrossProduct(GroundUp, Across);
+		const double Angle = Shake.FRandRange(0.f, 2.f * PI);
+		const double Reach = Scatter * FMath::Sqrt(Shake.FRand());
+		Member->GroundAimPoint += (Across * FMath::Cos(Angle) + Along * FMath::Sin(Angle)) * Reach;
+	}
 
 	for (int32 i = 0; i < Members.Num(); ++i)
 	{
@@ -425,7 +474,7 @@ void FSimSquadron::Steer()
 			Intent = CraftSteering::Toward(Craft, Craft.Position + LaunchDirection * 200.0, 1.f);
 			break;
 		case ESquadronState::Engage:
-			Intent = SteerEngage(Craft, i);
+			Intent = bStrafe ? SteerStrafe(Craft, i, StrafePoint) : SteerEngage(Craft, i);
 			break;
 		case ESquadronState::AttackRelease:
 			Intent = Target ? CraftSteering::Toward(Craft, Target->Position, 0.9f) : CraftSteering::Toward(Craft, Craft.Position + Craft.Forward() * 100.0, Cruise);
@@ -493,6 +542,8 @@ FControlIntent FSimSquadron::SteerSlot(const FSimUnit& Craft, const FSimUnit& In
 FControlIntent FSimSquadron::SteerEngage(const FSimUnit& Craft, int32 Index)
 {
 	if (Target == nullptr) return CraftSteering::Toward(Craft, Craft.Position + Craft.Forward() * 100.0, 0.8f);
+	// Something standing on the ground, a landed craft or a building: strafing runs, never into the ground.
+	if (Target->IsGroundDock() || Target->IsStructure()) return SteerStrafe(Craft, Index, Target->Position);
 
 	const double Breakoff = World.Scale().ToWorldDistance(Definition.BreakoffDistance);
 	const double Distance = SurfaceDistance(Craft, *Target);
@@ -506,6 +557,40 @@ FControlIntent FSimSquadron::SteerEngage(const FSimUnit& Craft, int32 Index)
 	}
 	const double Speed = FMath::Max(static_cast<double>(Craft.Motor.GetCurrentSpeed()), 50.0);
 	return CraftSteering::Toward(Craft, CraftSteering::LeadPoint(Craft.Position, Speed, Target->Position, Target->GetVelocity()), 1.f);
+}
+
+FControlIntent FSimSquadron::SteerStrafe(const FSimUnit& Craft, int32 Index, const FVector& Point)
+{
+	// A run comes in on a shallow dive. A fighter can't stand on its nose, so one too steep over the target flies out to
+	// a run-in point first. After the pass it pulls up low, climbs out the far side and turns in again.
+	const FCombatRulesDefinition& Rules = World.Rules();
+	const FScaleProfileDefinition& Scale = World.Scale();
+	const double PullUp = Scale.ToWorldDistance(Rules.StrafePullUpAltitudeMeters);
+	const double ClimbTo = Scale.ToWorldDistance(Rules.StrafeClimbAltitudeMeters);
+	// A run starts about 25 degrees out and is only given up past 60, so a fighter that turns in a little late still
+	// finishes its pass.
+	const double MaxDive = FMath::DegreesToRadians(60.0);
+	const double RunInDistance = ClimbTo / FMath::Tan(FMath::DegreesToRadians(25.0));
+	const FVector Up = World.SpaceFrame.LocalUp(Point);
+	const FVector FromPoint = Craft.Position - Point;
+	const double Height = FVector::DotProduct(FromPoint, Up);
+	FVector Out = FromPoint - Up * Height;
+	const double Horizontal = Out.Size();
+	Out = Horizontal > 1.0 ? Out / Horizontal : SphereMath::ProjectOnPlaneSafe(Craft.Forward(), Up);
+
+	if (ExtendTimers[Index] <= 0.f && (Height < PullUp || FVector::Distance(Craft.Position, Point) < PullUp)) ExtendTimers[Index] = 30.f; // pull up
+	if (ExtendTimers[Index] <= 0.f && FMath::Atan2(Height, Horizontal) > MaxDive) ExtendTimers[Index] = 30.f;             // too steep: set up a run
+	if (ExtendTimers[Index] > 0.f)
+	{
+		if (Height >= ClimbTo * 0.9 && Horizontal >= RunInDistance) ExtendTimers[Index] = 0.f; // far and high enough: turn in
+		else
+		{
+			const double Climb = Height < ClimbTo ? 0.6 : 0.0;
+			const FVector Side = (Index % 2 == 0 ? 1.0 : -1.0) * FVector::CrossProduct(Up, Out);
+			return CraftSteering::Toward(Craft, Craft.Position + (Out + Up * Climb + Side * 0.15).GetSafeNormal() * 300.0, 1.f, false);
+		}
+	}
+	return CraftSteering::Toward(Craft, Point, 0.85f, false); // straight at it: the usual planet clearance would lift every run
 }
 
 bool FSimSquadron::SteerReturn(FSimUnit& Craft, int32 Index, FControlIntent& OutIntent)

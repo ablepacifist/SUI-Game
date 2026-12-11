@@ -242,7 +242,14 @@ bool FProjectileSystem::StepOne(FSimProjectile& Projectile, float DeltaTime)
 	}
 	if (BodyDistance < TNumericLimits<double>::Max())
 	{
-		World.Events.OnProjectileBodyImpact.Broadcast({ Projectile.Position + Step / StepDistance * BodyDistance, Projectile.AttackerId, World.Clock.CurrentTick });
+		const FVector Impact = Projectile.Position + Step / StepDistance * BodyDistance;
+		World.Events.OnProjectileBodyImpact.Broadcast({ Impact, Projectile.AttackerId, World.Clock.CurrentTick });
+		// Only fighters strafe troops. A capital ship's miss that lands among them does no harm.
+		const FSimUnit* Shooter = World.FindUnit(Projectile.AttackerId);
+		if (Shooter && Shooter->Definition && SuiSim::IsSmallCraft(Shooter->Definition->ShipClass))
+		{
+			World.DamageGroundAt(Impact, Projectile.Definition->BaseDamage * Projectile.DamageMultiplier, Projectile.AttackerFactionId);
+		}
 		return false;
 	}
 	Projectile.Position += Step;

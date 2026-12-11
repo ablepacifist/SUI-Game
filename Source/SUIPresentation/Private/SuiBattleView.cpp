@@ -253,6 +253,11 @@ void ASuiBattleView::BeginPlay()
 		const ASuiUnitActor* Actor = FindUnitActor(Shooter);
 		return Actor && Actor->GetNearestTurretMuzzleWorld(MuzzleWorldCm, Out);
 	});
+	Effects->SetUnitAnchor([this](FSimEntityId Unit) -> USceneComponent*
+	{
+		const ASuiUnitActor* Actor = FindUnitActor(Unit);
+		return Actor ? Actor->GetRootComponent() : nullptr;
+	});
 	// Use the map's visual set before binding any unit, greybox if unset.
 	if (const FBattleMapDefinition* Map = Sim.Match.GetMap())
 	{

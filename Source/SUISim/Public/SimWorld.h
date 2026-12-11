@@ -111,10 +111,18 @@ public:
 	/** Best target within Range of Anchor: fighters prefer small craft, bombers capital ships, nearer first. Also
 	 *  reports the distance to the nearest enemy. */
 	FSimUnit* FindSquadronTarget(FName FactionId, const FVector& SquadronPosition, const FVector& Anchor, double Range, bool bPreferCapitalShips, float& OutNearestEnemyDistance) const;
+	/** An enemy trooper on the ground for a squadron to strafe, the nearest within Range of Anchor or of the squadron,
+	 *  in sight and not under a shield it can't get into. False when there is none. */
+	bool FindGroundTroopTarget(FName FactionId, const FVector& SquadronPosition, const FVector& Anchor, double Range, FSimEntityId& OutSiteId, FSimEntityId& OutTroopId) const;
+	/** Where a trooper on a ground site stands in the world. False once it is dead or gone. */
+	bool GroundTroopPosition(FSimEntityId SiteId, FSimEntityId TroopId, FVector& OutWorld) const;
+	/** A fighter's shot that struck the ground: it hurts enemy troopers right where it lands. */
+	void DamageGroundAt(const FVector& WorldPoint, float Damage, FName ShooterFaction);
 
 	// Interiors, simulated only while someone is aboard
-	/** Goes aboard a ship: creates its interior if needed and spawns a controlled crew member. Null if it has none. */
-	FInteriorWorld* EnterInterior(FSimEntityId ShipId);
+	/** Goes aboard a ship: creates its interior if needed and spawns a controlled crew member. Null if it has none.
+	 *  Given a craft parked in the ship's hangar, the crew member starts on the deck beside it. */
+	FInteriorWorld* EnterInterior(FSimEntityId ShipId, FSimEntityId BesideCraftId = FSimEntityId::Invalid());
 	/** Leaves a ship's interior. The interior is dropped once nobody is aboard. */
 	void ExitInterior(FSimEntityId ShipId);
 	/** The interior of an occupied ship, or null. */
@@ -324,6 +332,8 @@ private:
 	void RefreshGroundObstacles(FInteriorWorld& Site, const FSimUnit& Anchor) const;
 	/** The footprints of the craft parked in a ship's hangar, so nobody aboard walks through them. */
 	void RefreshHangarObstacles(FInteriorWorld& Interior, const FSimUnit& Ship) const;
+	/** Moves a person to clear deck beside a craft parked in the ship's hangar, facing the way the craft faces. */
+	void PlaceBesideCraft(FInteriorWorld& Interior, const FSimUnit& Ship, const FSimUnit& Craft, FInteriorUnit& Person) const;
 	/** The capture points of the structures in a ground site, and their guards the first time a fight opens there. */
 	void RefreshGroundObjectives(FInteriorWorld& Site, const FSimUnit& Anchor);
 	const FCombatRulesDefinition* RulesOverride = nullptr;

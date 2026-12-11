@@ -373,7 +373,7 @@
 				"a": 1
 			},
 			"surfaceSites": [],
-			"gravityWellRadius": 27000
+			"gravityWellRadius": 22000
 		}
 	],
 	"boundsMode": "PlanetShell",

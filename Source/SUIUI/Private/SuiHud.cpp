@@ -139,7 +139,9 @@ void ASuiHud::DrawHUD()
 		return;
 	}
 	DrawBox(*Controller);
-	DrawShipBars(*Controller);
+	// Far out the bars would pile up on each planet: the system icons count the ships instead.
+	if (Controller->GetRig()->IsSystemView()) DrawSystemIcons(*Controller);
+	else DrawShipBars(*Controller);
 	DrawOrderLines(*Controller);
 	DrawMoveMarker(*Controller);
 	DrawPlacementHeight(*Controller);
@@ -607,6 +609,54 @@ void ASuiHud::DrawBoardingPanel(ASuiPlayerController& Controller)
 	{
 		DrawText(TEXT("OBJECTIVE: reach the bridge and hold it to capture the ship"),
 			FLinearColor(0.8f, 0.85f, 0.95f), X + 8.f, Y + 55.f, Font);
+	}
+}
+
+void ASuiHud::DrawSystemIcons(ASuiPlayerController& Controller)
+{
+	const FSimWorld* World = Controller.GetSimWorld();
+	if (!World) return;
+	const TArray<FCelestialBody>& Bodies = World->SpaceFrame.GetBodies();
+	if (Bodies.Num() == 0) return;
+	// Ships counted at the body they are nearest, one count per side.
+	TArray<TMap<FName, int32>> Fleets;
+	Fleets.SetNum(Bodies.Num());
+	for (const FSimUnit* Unit : World->GetUnits())
+	{
+		if (!Unit->IsAlive() || !Unit->Definition || Unit->IsStructure() || Unit->Squadron || Unit->IsInHangar()) continue;
+		if (SuiSim::IsSmallCraft(Unit->Definition->ShipClass)) continue;
+		double Altitude = 0.0;
+		const int32 Near = World->SpaceFrame.NearestBody(Unit->Position, Altitude);
+		if (Fleets.IsValidIndex(Near)) Fleets[Near].FindOrAdd(Unit->FactionId)++;
+	}
+	const FVector CameraRight = Controller.GetRig()->GetCameraRotation().GetRightVector();
+	const FName Mine = Controller.GetPlayerFaction();
+	for (int32 Index = 0; Index < Bodies.Num(); ++Index)
+	{
+		const FCelestialBody& Body = Bodies[Index];
+		FVector2D Centre, Edge;
+		if (!Project(Body.Position, Centre) || !Project(Body.Position + CameraRight * Body.Radius, Edge)) continue;
+		const float Ring = FMath::Max(10.f, static_cast<float>(FVector2D::Distance(Centre, Edge)) + 4.f);
+		const FLinearColor BodyRingColor(0.6f, 0.8f, 1.f, 0.85f);
+		constexpr int32 Segments = 40;
+		for (int32 i = 0; i < Segments; ++i)
+		{
+			const float A0 = 2.f * PI * i / Segments, A1 = 2.f * PI * (i + 1) / Segments;
+			DrawLine(Centre.X + Ring * FMath::Cos(A0), Centre.Y + Ring * FMath::Sin(A0), Centre.X + Ring * FMath::Cos(A1), Centre.Y + Ring * FMath::Sin(A1), BodyRingColor, 1.5f);
+		}
+		DrawText(Body.Id.ToString(), BodyRingColor, Centre.X - 20.f, Centre.Y + Ring + 4.f, GEngine->GetSmallFont());
+		// Your ships to the right of the ring in green, everyone else's to the left in red.
+		float EnemyY = Centre.Y - 8.f;
+		for (const TPair<FName, int32>& Side : Fleets[Index])
+		{
+			const bool bMine = Side.Key == Mine;
+			const FLinearColor Color = bMine ? FLinearColor(0.35f, 0.95f, 0.45f) : FLinearColor(1.f, 0.35f, 0.3f);
+			const float X = bMine ? Centre.X + Ring + 6.f : Centre.X - Ring - 40.f;
+			const float Y = bMine ? Centre.Y - 8.f : EnemyY;
+			if (!bMine) EnemyY += 16.f;
+			DrawRect(Color, X, Y + 3.f, 9.f, 9.f);
+			DrawText(FString::Printf(TEXT("%d"), Side.Value), Color, X + 12.f, Y, GEngine->GetSmallFont());
+		}
 	}
 }
 

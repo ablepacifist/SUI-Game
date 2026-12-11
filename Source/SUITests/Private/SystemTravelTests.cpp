@@ -122,6 +122,7 @@ bool FSuiSystemTravelTest::RunTest(const FString& Parameters)
 	const double AltitudeOverBig = FVector::Distance(Frigate->Position, Big.Position) - Big.Radius;
 	AddInfo(FString::Printf(TEXT("arrived after %.0f s, top speed %.0f m/s, %.0f m over the big planet"), Tick / static_cast<double>(FSimClock::TickRate), TopSpeed, AltitudeOverBig));
 	TestTrue(TEXT("it arrived"), Tick < MaxTicks);
+	TestTrue(TEXT("the trip takes about two minutes, not four"), Tick < 150 * FSimClock::TickRate);
 	TestTrue(FString::Printf(TEXT("it is over the big planet (%.0f m up)"), AltitudeOverBig), AltitudeOverBig > 500.0 && AltitudeOverBig < 2600.0);
 	TestTrue(TEXT("it cruised faster than its normal top speed on the way"), TopSpeed > Frigate->Definition->MaxSpeed * 3.0);
 	TestTrue(FString::Printf(TEXT("it never went into a planet (lowest %.0f m)"), LowestAltitude), LowestAltitude > 0.0);

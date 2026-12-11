@@ -200,4 +200,45 @@ bool FSuiEffectsMaterialsTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FSuiEffectsRideTheShipTest, "SUI.Effects.HitAndMuzzleFlashesStayOnAFastShip", SUI_TEST_FLAGS)
+bool FSuiEffectsRideTheShipTest::RunTest(const FString& Parameters)
+{
+	// A hit or muzzle flash on a ship stays where it happened on the hull while the ship flies on, even at cruise speed
+	// and while it turns, instead of hanging in space for the ship to fly through.
+	FSimWorld World(Content());
+	TStrongObjectPtr<USuiEffectsComponent> Fx = MakeEffects(World);
+	FSimUnit& Ship = *World.SpawnUnit(SuiTest::Ship(TEXT("ship.frigate.lancer")), Rep, FVector::ZeroVector, FQuat::Identity);
+	const FVector HitPoint = Ship.TransformPoint(FVector(Ship.Definition->LengthMeters * 0.4, 0.0, 0.0)); // near the bow
+	FUnitDamagedEvent Hit;
+	Hit.TargetId = Ship.Id;
+	Hit.DamageAmount = 50.f;
+	Hit.HitPoint = HitPoint;
+	World.Events.OnUnitDamaged.Broadcast(Hit);
+	FWeaponFiredEvent Shot;
+	Shot.WeaponId = TEXT("weapon.turbolaser.heavy");
+	Shot.ShooterId = Ship.Id;
+	Shot.Muzzle = HitPoint;
+	World.Events.OnWeaponFired.Broadcast(Shot);
+	if (!TestTrue(TEXT("flashes spawned"), Fx->ActiveParticles() > 0)) return false;
+
+	// The ship covers 600 m and turns a quarter round in one frame, about what a ship at cruise speed does in a second.
+	Ship.PreviousPosition = Ship.Position = FVector(600.0, 0.0, 0.0);
+	Ship.PreviousRotation = Ship.Rotation = FQuat(FVector::ZAxisVector, UE_DOUBLE_HALF_PI);
+	Fx->Advance(0.01f, FVector::ZeroVector, FVector::UpVector, 1.f);
+	const FVector HitNow = Ship.TransformPoint(FVector(Ship.Definition->LengthMeters * 0.4, 0.0, 0.0));
+	double Worst = 0.0;
+	for (int32 i = 0; i < Fx->ActiveParticles(); ++i) Worst = FMath::Max(Worst, FVector::Distance(Fx->DrawnParticlePosition(i, 1.f), HitNow));
+	AddInfo(FString::Printf(TEXT("furthest flash from the hit point after the ship moved 600 m: %.1f m"), Worst));
+	TestTrue(TEXT("every flash moved with the ship and stays at the hit point on its bow"), Worst < Ship.Definition->LengthMeters * 0.5);
+
+	// When the ship blows up, its flashes go with it; only the explosion is left.
+	Ship.Kill(FSimEntityId(9999));
+	Fx->Advance(0.01f, FVector::ZeroVector, FVector::UpVector, 1.f);
+	int32 Explosion = 0;
+	for (const FEffectLayer& L : Catalog().FindEffect(TEXT("explosion.medium"))->Layers) Explosion += FMath::Max(1, L.Count);
+	TestEqual(TEXT("only the explosion is left"), Fx->ActiveParticles(), Explosion);
+	Fx->Shutdown();
+	return true;
+}
+
 #endif

@@ -35,7 +35,7 @@ void FSimWorld::SpawnCrew(FInteriorWorld& Interior, const FSimUnit& Ship)
 	}
 }
 
-FInteriorWorld* FSimWorld::EnterInterior(FSimEntityId ShipId)
+FInteriorWorld* FSimWorld::EnterInterior(FSimEntityId ShipId, FSimEntityId BesideCraftId)
 {
 	const FSimUnit* Ship = FindUnit(ShipId);
 	if (Ship == nullptr || !Ship->IsAlive() || Ship->Definition == nullptr || Ship->Definition->Interior == nullptr) return nullptr;
@@ -52,7 +52,47 @@ FInteriorWorld* FSimWorld::EnterInterior(FSimEntityId ShipId)
 		if (Crew.Num() > 0) World->SetUnitPlayerControlled(Crew[0]->Id, true);
 		else World->SpawnAvatar(Entities.Allocate(), /*bPlayerControlled*/ true);
 	}
+	// Getting out of a craft parked in the hangar: start beside it, not at the crew member's post.
+	const FSimUnit* Craft = FindUnit(BesideCraftId);
+	FInteriorUnit* Avatar = World->GetPlayerAvatar();
+	if (Avatar && Craft && Craft->IsAlive() && Craft->Definition && Craft->IsDocked() && Craft->DockShipId == ShipId)
+	{
+		PlaceBesideCraft(*World, *Ship, *Craft, *Avatar);
+	}
 	return World;
+}
+
+void FSimWorld::PlaceBesideCraft(FInteriorWorld& Interior, const FSimUnit& Ship, const FSimUnit& Craft, FInteriorUnit& Person) const
+{
+	RefreshHangarObstacles(Interior, Ship); // the parked craft are solid, so the spot found is outside every one of them
+	FVector Min, Max;
+	Craft.Definition->PartBounds(Min, Max);
+	const FVector Center = Ship.InverseTransformPoint(Craft.TransformPoint((Min + Max) * 0.5));
+	const FVector Forward3 = Ship.InverseTransformDirection(Craft.Forward());
+	FVector2D Forward = FVector2D(Forward3.X, Forward3.Y).GetSafeNormal();
+	if (Forward.IsNearlyZero()) Forward = FVector2D(1.0, 0.0);
+	const FVector2D Right(-Forward.Y, Forward.X);
+	const double HalfLength = (Max.X - Min.X) * 0.5;
+	const double HalfWidth = (Max.Y - Min.Y) * 0.5;
+	const double Yaw = FMath::RadiansToDegrees(FMath::Atan2(Forward.Y, Forward.X));
+
+	// Step down at either side, as from a cockpit, then at the nose or tail, a little further out each ring.
+	for (double Gap = 1.0; Gap <= 15.0; Gap += 1.0)
+	{
+		const FVector2D Offsets[] = { Right * (HalfWidth + Gap), -Right * (HalfWidth + Gap), Forward * (HalfLength + Gap), -Forward * (HalfLength + Gap) };
+		for (const FVector2D& Offset : Offsets)
+		{
+			const FVector Spot(Center.X + Offset.X, Center.Y + Offset.Y, 0.0);
+			if (!Interior.IsWalkable(Spot)) continue;
+			Person.Position = Person.PreviousPosition = FVector(Spot.X, Spot.Y, Interior.FloorAt(Spot.X, Spot.Y));
+			Person.HomePost = Person.Position;
+			Person.FacingYawDegrees = Person.PreviousFacingYawDegrees = Person.IntentYawDegrees = Yaw;
+			Person.IntentForward = Person.IntentRight = 0.f;
+			Person.PathWaypoints.Reset();
+			Person.PathIndex = 0;
+			return;
+		}
+	}
 }
 
 void FSimWorld::ExitInterior(FSimEntityId ShipId)

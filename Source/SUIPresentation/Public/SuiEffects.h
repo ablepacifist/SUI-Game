@@ -50,11 +50,18 @@ public:
 	 *  and the sim muzzle, world cm, writes the new point and returns true when a turret was found. */
 	using FMuzzleRelocator = TFunction<bool(FSimEntityId, const FVector&, FVector&)>;
 	void SetMuzzleRelocator(FMuzzleRelocator In) { MuzzleRelocator = MoveTemp(In); }
+	/** Finds the drawn actor of a unit, so a Niagara flash on a ship can be attached to it and fly with it. */
+	using FUnitAnchor = TFunction<USceneComponent*(FSimEntityId)>;
+	void SetUnitAnchor(FUnitAnchor In) { UnitAnchor = MoveTemp(In); }
 
 	/** Plays a catalog effect at a point, sim metres. SubjectSize scales every layer, ship length for ships. */
 	bool Play(FName Key, const FVector& PositionMeters, float SubjectSize, const FVector& InheritVelocity, bool bWithSound = false);
+	/** The same on a unit: the effect rides it, so a moving ship never flies on through its own hit or muzzle flash. */
+	bool PlayOn(FName Key, FSimEntityId UnitId, const FVector& PositionMeters, float SubjectSize, bool bWithSound = false);
 
 	int32 ActiveParticles() const { return Count; }
+	/** Where particle Index is drawn this frame, sim metres. For tests. */
+	FVector DrawnParticlePosition(int32 Index, float Alpha) const;
 	int32 ActiveBubbles() const { return BubbleCount; }
 	/** Debug: lights every ship's shield bubble at a random point, console command sui.Debug.ShieldFlash. */
 	void DebugFlashShields();
@@ -77,6 +84,7 @@ private:
 		float Age, Life;
 		float Thickness;
 		EEffectShape Shape;
+		FSimEntityId Rider; // set: Position and Velocity are in this unit's own frame and move with it
 	};
 
 	struct FBubble
@@ -97,7 +105,12 @@ private:
 	void AddBubble(const FSimUnit& Unit, const FVector& HitPoint);
 	void DrawBubbles(float Alpha);
 	void PlaySound(FName Key, const FVector& PositionMeters);
-	void AddParticle(EEffectShape Shape, const FVector& Position, const FVector& Velocity, const FLinearColor& Color, float StartSize, float EndSize, float Life, float Delay, float Thickness);
+	void AddParticle(EEffectShape Shape, const FVector& Position, const FVector& Velocity, const FLinearColor& Color, float StartSize, float EndSize, float Life, float Delay, float Thickness, FSimEntityId Rider = FSimEntityId::Invalid());
+	bool PlayEffect(FName Key, const FVector& PositionMeters, float SubjectSize, const FVector& InheritVelocity, bool bWithSound, const FSimUnit* Rider);
+	/** Where a unit is drawn this frame, between its last two sim steps. */
+	static FTransform DrawnTransform(const FSimUnit& Unit, float Alpha);
+	/** Spawns a Niagara system at a world point, attached to the unit's actor when it has one. */
+	bool SpawnNiagaraOn(class UNiagaraSystem* System, FSimEntityId UnitId, const FVector& WorldCm, const FRotator& Rotation, float Scale);
 	float Random01();
 	FVector RandomInSphere();
 	FLinearColor EngineColor(FName FactionId);
@@ -155,6 +168,7 @@ private:
 	TMap<FName, FLinearColor> EngineColors;
 	TArray<FDelegateHandle> Handles;
 	FMuzzleRelocator MuzzleRelocator;
+	FUnitAnchor UnitAnchor;
 
 	struct FQueuedGlow
 	{

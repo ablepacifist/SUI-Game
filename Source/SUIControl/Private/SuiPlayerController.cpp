@@ -11,6 +11,7 @@
 #include "SimTypes.h"
 #include "SimWorld.h"
 #include "SpaceFrame.h"
+#include "SphereMath.h"
 #include "SuiBattleView.h"
 #include "SuiPointerGate.h"
 #include "SuiSimSubsystem.h"
@@ -214,22 +215,36 @@ void ASuiPlayerController::UpdateCamera(float DeltaTime)
 	if (KeyDown(EKeys::E)) Vertical += 1.f;
 	if (KeyDown(EKeys::Q)) Vertical -= 1.f;
 
+	// Middle mouse: dragging a planet turns it under the camera, dragging empty space turns the camera.
 	FVector2D Orbit = FVector2D::ZeroVector;
-	if (KeyDown(EKeys::MiddleMouseButton))
+	const bool bMiddle = KeyDown(EKeys::MiddleMouseButton);
+	if (KeyPressed(EKeys::MiddleMouseButton))
+	{
+		FVector Spot;
+		if (!BodyUnderCursor(SpinDragBody, Spot) || Rig->IsSystemView()) SpinDragBody = INDEX_NONE;
+	}
+	if (bMiddle)
 	{
 		float MouseX = 0.f, MouseY = 0.f;
 		GetInputMouseDelta(MouseX, MouseY);
-		Orbit = FVector2D(MouseX, MouseY); // raw mouse counts, about one per pixel
+		const FVector2D Drag(MouseX, MouseY); // raw mouse counts, about one per pixel
+		if (SpinDragBody != INDEX_NONE) Rig->SpinBody(SpinDragBody, Drag);
+		else Orbit = Drag;
 	}
+	Rig->SetOrbitHeld(bMiddle);
 	float Zoom = 0.f;
 	if (KeyPressed(EKeys::MouseScrollUp)) Zoom += 6.f / FMath::Max(DeltaTime, 1e-3f) * (1.f / 60.f);
 	if (KeyPressed(EKeys::MouseScrollDown)) Zoom -= 6.f / FMath::Max(DeltaTime, 1e-3f) * (1.f / 60.f);
+	// The scroll wheel zooms toward whatever is under the cursor.
+	FVector RayOrigin, RayDirection;
+	Rig->SetZoomDirection(Zoom != 0.f && CursorRay(RayOrigin, RayDirection) ? RayDirection : FVector::ZeroVector);
 
 	if (KeyPressed(EKeys::F))
 	{
 		if (Selection->Num() > 0) Rig->FocusOn(Selection->GetCenter());
 	}
 	if (KeyPressed(EKeys::G)) Rig->ToggleGlobeView();
+	if (KeyPressed(EKeys::M)) Rig->ToggleSystemView();
 
 	Rig->OrbitSensitivity = CVarOrbit.GetValueOnGameThread();
 	Rig->ManualUpdate(DeltaTime, Pan, Vertical, Orbit, Zoom);
@@ -270,6 +285,46 @@ bool ASuiPlayerController::CursorRay(FVector& OutOrigin, FVector& OutDirection) 
 	OutOrigin = SUI::ToSim(Loc);
 	OutDirection = Direction.GetSafeNormal();
 	return true;
+}
+
+bool ASuiPlayerController::BodyUnderCursor(int32& OutBodyIndex, FVector& OutPoint) const
+{
+	OutBodyIndex = INDEX_NONE;
+	if (!Sim) return false;
+	const TArray<FCelestialBody>& Bodies = Sim->GetSim().SpaceFrame.GetBodies();
+	FVector Origin, Direction;
+	if (!CursorRay(Origin, Direction)) return false;
+	double Nearest = TNumericLimits<double>::Max();
+	for (int32 Index = 0; Index < Bodies.Num(); ++Index)
+	{
+		double TNear, TFar;
+		if (!SphereMath::RayHitSphere(Origin, Direction, Bodies[Index].Position, Bodies[Index].Radius, TNear, TFar)) continue;
+		const double T = TNear > 0.0 ? TNear : TFar; // from inside a body, the far wall
+		if (T > 0.0 && T < Nearest)
+		{
+			Nearest = T;
+			OutBodyIndex = Index;
+			OutPoint = Origin + Direction * T;
+		}
+	}
+	if (OutBodyIndex != INDEX_NONE) return true;
+	// Far out a body is only a few pixels: one whose centre is near the cursor on screen counts.
+	float Mx, My;
+	if (!GetMousePosition(Mx, My)) return false;
+	double Best = 24.0;
+	for (int32 Index = 0; Index < Bodies.Num(); ++Index)
+	{
+		FVector2D S;
+		if (!ProjectWorldLocationToScreen(SUI::ToWorld(Bodies[Index].Position), S, false)) continue;
+		const double Gap = FVector2D::Distance(S, FVector2D(Mx, My));
+		if (Gap < Best)
+		{
+			Best = Gap;
+			OutBodyIndex = Index;
+			OutPoint = Bodies[Index].Position + (Origin - Bodies[Index].Position).GetSafeNormal() * Bodies[Index].Radius;
+		}
+	}
+	return OutBodyIndex != INDEX_NONE;
 }
 
 bool ASuiPlayerController::ProjectUnit(const FSimUnit& Unit, FVector2D& OutScreen) const
@@ -370,6 +425,25 @@ void ASuiPlayerController::UpdateSelection()
 		if (!Unit)
 		{
 			if (!bShift) Selection->Clear();
+			// Double-click a planet or moon: the camera flies there.
+			int32 BodyIndex;
+			FVector Spot;
+			const double When = GetWorld()->GetRealTimeSeconds();
+			if (BodyUnderCursor(BodyIndex, Spot))
+			{
+				if (BodyIndex == LastClickedBody && When - LastBodyClickTime < DoubleClickSeconds)
+				{
+					Rig->FlyToBody(BodyIndex, Spot);
+					LastClickedBody = INDEX_NONE;
+					return;
+				}
+				LastClickedBody = BodyIndex;
+				LastBodyClickTime = When;
+			}
+			else
+			{
+				LastClickedBody = INDEX_NONE;
+			}
 			return;
 		}
 		const double Now = GetWorld()->GetRealTimeSeconds();

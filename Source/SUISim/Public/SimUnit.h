@@ -169,6 +169,9 @@ public:
 	/** Capital ships: the point under the crosshair that the turrets aim at. */
 	FVector PlayerAimPoint = FVector::ZeroVector;
 	bool bHasPlayerAimPoint = false;
+	/** AI fighters strafing troops: the point on the ground their guns aim at when no ship is in their sights. */
+	FVector GroundAimPoint = FVector::ZeroVector;
+	bool bHasGroundAim = false;
 
 	/** Any ship can be flown, except while still in hyperspace. */
 	bool CanBePossessed() const { return bAlive && Definition != nullptr && ArrivalPhase != EArrivalPhase::InHyperspace && !IsStructure(); }

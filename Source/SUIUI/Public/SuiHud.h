@@ -40,6 +40,8 @@ private:
 	void DrawShipBars(ASuiPlayerController& PC);
 	/** The bottom-right radar: the planet unrolled round the camera, with ships, jump points and the camera. */
 	void DrawRadar(ASuiPlayerController& PC);
+	/** Far out: a ring and name for every planet and moon, and how many ships each side has at each. */
+	void DrawSystemIcons(ASuiPlayerController& PC);
 	/** A circle outline on the canvas, segments. */
 	void DrawCircle(const FVector2D& Centre, float Radius, const FLinearColor& Color, float Thickness = 1.2f, int32 Segments = 28);
 	/** Selected ships: a green line along each one's route and a red line to its target. */

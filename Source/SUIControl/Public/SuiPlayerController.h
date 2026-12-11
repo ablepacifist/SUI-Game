@@ -85,6 +85,9 @@ public:
 	void DebugMoveTo(double LatitudeDeg, double LongitudeDeg, double Altitude);
 	void DebugFollowSelection(double DistanceMeters = -1.0);
 	void DebugToggleGlobe();
+	void DebugToggleSystemView();
+	/** Flies the camera to a body by id, over a latitude and longitude on it. */
+	void DebugFlyToBody(const FString& BodyId, double LatitudeDeg, double LongitudeDeg);
 	void DebugFly(const FString& What);
 	void DebugLock();
 	/** Orders the selection to attack the nearest enemy ship. */
@@ -127,8 +130,9 @@ public:
 	void TogglePerfStats() { bShowPerf = !bShowPerf; }
 
 	// Interiors and boarding
-	/** Goes aboard one of the player's ships with an interior and takes control of a crew member, key B. */
-	bool EnterInteriorOf(FSimUnit* Ship);
+	/** Goes aboard one of the player's ships with an interior and takes control of a crew member, key B. Getting out of
+	 *  a craft parked in its hangar passes that craft, so you start beside it. */
+	bool EnterInteriorOf(FSimUnit* Ship, const FSimUnit* BesideCraft = nullptr);
 	/** Leaves the interior and returns to the command view. */
 	void ExitInterior();
 	bool IsAboard() const { return AboardShipId.IsValid(); }
@@ -189,6 +193,9 @@ private:
 	bool CursorRay(FVector& OutOrigin, FVector& OutDirection) const;
 	/** The unit under the mouse: its hull, or near its centre on screen for small craft. */
 	FSimUnit* UnitUnderCursor(FVector* OutHitPoint = nullptr, bool bNearbyOnlySmallCraft = false) const;
+	/** The planet, moon or asteroid under the cursor and the spot on it facing the camera. Far out, a body whose icon is
+	 *  near the cursor counts too. */
+	bool BodyUnderCursor(int32& OutBodyIndex, FVector& OutPoint) const;
 	bool ProjectUnit(const FSimUnit& Unit, FVector2D& OutScreen) const;
 	FVector InterpolatedPosition(const FSimUnit& Unit) const;
 	bool KeyPressed(const FKey& Key) const { return WasInputKeyJustPressed(Key); }
@@ -253,6 +260,10 @@ private:
 	FVector2D BoxStart = FVector2D::ZeroVector;
 	double LastClickTime = -1.0;
 	const FSimUnit* LastClicked = nullptr;
+	double LastBodyClickTime = -1.0;
+	int32 LastClickedBody = INDEX_NONE;
+	// A middle-mouse drag that started on a body turns the globe, one that started on empty space turns the camera.
+	int32 SpinDragBody = INDEX_NONE;
 	FString Status;
 
 	// Reinforcement placement: the point on the zone plane, and the last mouse position for the Shift height change.

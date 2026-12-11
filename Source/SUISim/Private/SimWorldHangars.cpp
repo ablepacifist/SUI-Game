@@ -277,6 +277,17 @@ namespace
 	// A berth on the deck of Target's bay room for Craft, in the ship's frame: the whole craft over solid deck, never over a
 	// floor door, clear of the walls and of every craft already parked, landing or taking off there. The clearest spot wins,
 	// then the one nearest the door - or furthest, bFarFromDoor. With Preferred the craft sits that way round if it fits.
+	// Over a door in the floor or roof a craft parks nose toward the hole, so whoever climbs in flies straight to it. Turned
+	// end for end it still fits the same berth and the same door.
+	FQuat FaceTheDoor(const FHangarBay& Bay, const FVector& SeatLocal, const FQuat& RotationLocal)
+	{
+		if (Bay.OpenAxis() != 2) return RotationLocal;
+		const FVector Nose = RotationLocal.GetForwardVector();
+		const FVector Door = Bay.MouthAxisCenter();
+		const double Toward = Nose.X * (Door.X - SeatLocal.X) + Nose.Y * (Door.Y - SeatLocal.Y);
+		return Toward < 0.0 ? (FQuat(FVector::ZAxisVector, UE_DOUBLE_PI) * RotationLocal).GetNormalized() : RotationLocal;
+	}
+
 	bool FindDeckBerth(const FSimWorld& World, const FSimUnit& Craft, const FSimUnit& Target, bool bFarFromDoor, const FQuat* Preferred, FVector& OutSeatLocal, FQuat& OutRotationLocal)
 	{
 		const FShipDefinition& TDefinition = *Target.Definition;
@@ -366,7 +377,7 @@ namespace
 							BestClear = Clear;
 							BestToDoor = ToDoor;
 							OutSeatLocal = Seat;
-							OutRotationLocal = SeatRotationLocal;
+							OutRotationLocal = FaceTheDoor(Bay, Seat, SeatRotationLocal);
 							bAny = true;
 						}
 					}
@@ -722,11 +733,25 @@ bool FSimWorld::BeginTakeOff(FSimUnit& Craft, const FSimUnit& Carrier, int32 Lan
 	if (!DoorPassRotation(*Craft.Definition, Bay, Exit)) return false;
 	const int32 OpenAxis = Bay.OpenAxis();
 	const double Sign = Bay.OpenSign();
-	const FVector HalfSize = Exit.RotateVector(FVector(Craft.Definition->LengthMeters, Craft.Definition->WidthMeters, Craft.Definition->HeightMeters) * 0.5).GetAbs();
 
 	// Everything in the carrier's frame.
 	const FVector Seat = Carrier.InverseTransformPoint(Craft.Position);
 	const FQuat SeatRotation = (Carrier.Rotation.Inverse() * Craft.Rotation).GetNormalized();
+	// Through the floor or roof it keeps the way it is parked, facing the hole, if the door fits it that way: either end
+	// first, and lengthwise or across.
+	if (OpenAxis == 2)
+	{
+		const double HalfL = Craft.Definition->LengthMeters * 0.5, HalfW = Craft.Definition->WidthMeters * 0.5;
+		TArray<FQuat> Fits;
+		if (HalfL + 1.0 <= Bay.MouthHalfExtent.X && HalfW + 1.0 <= Bay.MouthHalfExtent.Y) Fits.Add(FQuat::Identity);
+		if (HalfL + 1.0 <= Bay.MouthHalfExtent.Y && HalfW + 1.0 <= Bay.MouthHalfExtent.X) Fits.Add(FQuat(FVector::ZAxisVector, UE_DOUBLE_HALF_PI));
+		for (int32 k = 0, N = Fits.Num(); k < N; ++k) Fits.Add((FQuat(FVector::ZAxisVector, UE_DOUBLE_PI) * Fits[k]).GetNormalized());
+		for (const FQuat& Candidate : Fits)
+		{
+			if (SeatRotation.AngularDistance(Candidate) < SeatRotation.AngularDistance(Exit)) Exit = Candidate;
+		}
+	}
+	const FVector HalfSize = Exit.RotateVector(FVector(Craft.Definition->LengthMeters, Craft.Definition->WidthMeters, Craft.Definition->HeightMeters) * 0.5).GetAbs();
 	const FVector Door = Bay.MouthAxisCenter(); // the door on the room's face
 	const FVector Outside = Bay.MouthCenterLocal(); // where it meets the outside of the hull
 	const double Floor = Bay.Center.Z - Bay.HalfExtent.Z, Ceiling = Bay.Center.Z + Bay.HalfExtent.Z;
